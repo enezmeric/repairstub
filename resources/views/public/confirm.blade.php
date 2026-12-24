@@ -3,7 +3,7 @@
     <section class="sheet price confirm" aria-labelledby="confirm-title">
         <p class="hint">{{ __('public.track.job', ['number' => $repair->number]) }} · {{ $repair->device->title() }}</p>
         <h1 id="confirm-title">{{ __("public.price.confirm_{$answer}") }}</h1>
-        <p class="amount price-big">{{ money($repair->estimated_price) }}</p>
+        <p class="amount price-big">{{ $repair->money($repair->estimated_price) }}</p>
         @include('public.price-items')
         <p>{{ __("public.price.confirm_{$answer}_text") }}</p>
         <form method="post" action="{{ lroute('track.answer', ['code' => $code]) }}">

@@ -41,10 +41,10 @@ return [
 
     // Wrong tracking codes accepted from one address in the window before it is turned away.
     'track_limit' => [
-        'per_address' => 10,
+        'per_address' => 60,
         // Once this many wrong codes came in from everywhere, each address gets fewer tries.
         'everyone' => 300,
-        'per_address_when_busy' => 3,
+        'per_address_when_busy' => 20,
         'minutes' => 10,
     ],
 

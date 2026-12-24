@@ -15,6 +15,7 @@ use App\Repairs\CustomerMessage;
 use App\Repairs\OpenRepair;
 use App\Repairs\PhotoStore;
 use App\Repairs\Search;
+use App\Repairs\SetPrice;
 use App\Repairs\Stage;
 use App\Support\Locales;
 use App\Support\Money;
@@ -26,6 +27,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class RepairController extends Controller
@@ -33,7 +35,7 @@ class RepairController extends Controller
     /** The archive: handed over and cancelled jobs. */
     public function index(Request $request): View
     {
-        $stage = Stage::tryFrom((string) $request->query('stage'));
+        $stage = Stage::tryFrom($this->queryText($request, 'stage'));
         $stages = $stage?->closed() ? [$stage->value] : [Stage::HandedOver->value, Stage::Cancelled->value];
 
         return view('admin.repairs.index', [
@@ -50,7 +52,7 @@ class RepairController extends Controller
     {
         $chosen = $request->old('customer_id', $request->query('customer'));
         $customer = is_scalar($chosen) ? Customer::query()->with('devices')->find($chosen) : null;
-        $term = trim((string) $request->query('q'));
+        $term = $this->queryText($request, 'q');
 
         return view('admin.repairs.create', [
             'customer' => $customer,
@@ -93,7 +95,7 @@ class RepairController extends Controller
             $duplicates = $this->samePhone($data['phone']);
 
             if ($duplicates) {
-                return back()->withInput()->with('duplicates', $duplicates)
+                return back()->withInput($request->except(['passcode', 'photos']))->with('duplicates', $duplicates)
                     ->withErrors(['phone' => __('admin.phone_taken')]);
             }
         }
@@ -101,7 +103,7 @@ class RepairController extends Controller
         // Read every photo before anything is saved, so that a bad one saves nothing.
         $pictures = array_map($photos->encode(...), array_values($request->file('photos', [])));
 
-        $repair = DB::transaction(function () use ($request, $data, $existing, $newDevice, $open, $photos, $pictures) {
+        $repair = $photos->transaction(function () use ($request, $data, $existing, $newDevice, $open, $photos, $pictures) {
             $customer = $existing
                 ? Customer::query()->findOrFail($data['customer_id'])
                 : Customer::query()->create(['name' => $data['name'], 'phone' => $data['phone'], 'email' => $data['email'] ?? null]);
@@ -149,29 +151,59 @@ class RepairController extends Controller
         return view('admin.repairs.edit', ['repair' => $repair, 'technicians' => $this->technicians($repair)]);
     }
 
-    public function update(Request $request, Repair $repair): RedirectResponse
+    public function update(Request $request, Repair $repair, SetPrice $setPrice): RedirectResponse
     {
-        $data = $request->validate([
-            ...$this->jobRules($repair),
-            'promised_on' => ['nullable', 'date_format:Y-m-d'],
-            'remove_passcode' => ['boolean'],
-        ], [], $this->names());
+        try {
+            $data = $request->validate([
+                ...$this->jobRules($repair),
+                'promised_on' => ['nullable', 'date_format:Y-m-d'],
+                'remove_passcode' => ['boolean'],
+            ], [], $this->names());
 
-        $repair->load('status');
-        $values = $this->jobData($data);
+            DB::transaction(function () use ($request, $repair, $data, $setPrice) {
+                $values = $this->jobData($data);
+                $revision = $request->input('price_revision');
 
-        // A closed job keeps no lock code.
-        if (! $repair->isClosed()) {
-            if (($data['passcode'] ?? null) !== null) {
-                $values['passcode'] = $data['passcode'];
-            } elseif ($request->boolean('remove_passcode')) {
-                $values['passcode'] = null;
+                // First, so that a form that is out of date saves nothing at all.
+                $setPrice($repair, $values['estimated_price'], $request->user(),
+                    seenRevision: is_string($revision) && ctype_digit($revision) ? (int) $revision : -1);
+                unset($values['estimated_price']);
+
+                // A closed job keeps no lock code.
+                if (! $repair->isClosed()) {
+                    if (($data['passcode'] ?? null) !== null) {
+                        $this->forgetUnreadablePasscode($repair);
+                        $values['passcode'] = $data['passcode'];
+                    } elseif ($request->boolean('remove_passcode')) {
+                        $this->forgetUnreadablePasscode($repair);
+                        $values['passcode'] = null;
+                    }
+                }
+
+                $repair->update($values);
+            });
+        } catch (ValidationException $e) {
+            // A price nobody touched must not come back and overwrite the newer one on the next save.
+            if ($request->input('estimated_price') === $request->input('price_was')) {
+                $request->request->remove('estimated_price');
             }
+
+            throw $e;
         }
 
-        $repair->update($values);
-
         return redirect()->route('admin.repairs.show', $repair)->with('status', __('admin.saved'));
+    }
+
+    /**
+     * Eloquent decrypts the old value to see whether it changed, which fails for a code
+     * written with another APP_KEY. Drop it from the row and from the model first.
+     */
+    private function forgetUnreadablePasscode(Repair $repair): void
+    {
+        if ($repair->hasPasscode() && $repair->readablePasscode() === null) {
+            Repair::query()->whereKey($repair->getKey())->update(['passcode' => null]);
+            $repair->refresh()->load('status');
+        }
     }
 
     public function notes(Request $request, Repair $repair): RedirectResponse
@@ -232,10 +264,12 @@ class RepairController extends Controller
     /** The buttons that only choose the customer: nothing is saved and nothing typed is lost. */
     private function customerStep(Request $request): ?RedirectResponse
     {
-        $input = $request->except(['_token', 'find', 'pick', 'unpick', 'customer_id', 'device_id', 'photos']);
+        // The lock code is typed again: it is never kept for the next page.
+        $input = $request->except(['_token', 'find', 'pick', 'unpick', 'customer_id', 'device_id', 'photos', 'passcode']);
+        $search = $request->input('customer_search');
 
         return match (true) {
-            $request->has('find') => redirect()->route('admin.repairs.create', ['q' => $request->input('customer_search')])->withInput($input),
+            $request->has('find') => redirect()->route('admin.repairs.create', ['q' => is_string($search) ? $search : null])->withInput($input),
             $request->has('pick') => redirect()->route('admin.repairs.create', ['customer' => (int) $request->input('pick')])->withInput($input),
             $request->has('unpick') => redirect()->route('admin.repairs.create')->withInput($input),
             default => null,

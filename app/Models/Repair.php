@@ -4,6 +4,8 @@ namespace App\Models;
 
 use App\Repairs\PriceAnswer;
 use App\Repairs\Stage;
+use App\Support\Money;
+use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Builder;
@@ -12,6 +14,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
+use LogicException;
 
 /**
  * One job. Create it with App\Repairs\OpenRepair; change status and price with the classes
@@ -29,17 +32,10 @@ class Repair extends Model
 
     protected static function booted(): void
     {
-        // Whoever edits the price, an answer given to the old one no longer counts.
+        // App\Repairs\SetPrice moves the revision along with the price; nothing else may write it.
         static::updating(function (self $repair) {
-            if (! $repair->isDirty('estimated_price') || $repair->isDirty('price_revision')) {
-                return;
-            }
-
-            $repair->price_revision++;
-
-            if ($repair->price_answer !== PriceAnswer::Waiting || $repair->estimated_price === null) {
-                $repair->price_answer = PriceAnswer::None;
-                $repair->price_answered_at = null;
+            if ($repair->isDirty('estimated_price') && ! $repair->isDirty('price_revision')) {
+                throw new LogicException('Change the price with App\Repairs\SetPrice.');
             }
         });
 
@@ -47,6 +43,28 @@ class Repair extends Model
         static::deleting(function (self $repair) {
             Storage::disk(RepairPhoto::DISK)->delete($repair->photos()->pluck('path')->all());
         });
+    }
+
+    /** An amount of this job, in the currency the job was opened in. */
+    public function money(?int $cents, ?string $locale = null): string
+    {
+        return $cents === null ? '' : Money::format($cents, $locale, $this->currency);
+    }
+
+    /** True when a code is stored, readable or not. */
+    public function hasPasscode(): bool
+    {
+        return ($this->getAttributes()['passcode'] ?? null) !== null;
+    }
+
+    /** Null when there is none, or when APP_KEY has changed since it was written. */
+    public function readablePasscode(): ?string
+    {
+        try {
+            return $this->passcode;
+        } catch (DecryptException) {
+            return null;
+        }
     }
 
     public function customer(): BelongsTo

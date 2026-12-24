@@ -61,6 +61,8 @@ return [
         'created' => 'Device received',
         'status' => 'Status: :status',
         'price' => 'Price sent to you: :price',
+        'price_changed' => 'Price changed: :price',
+        'price_removed' => 'Price removed',
         'answer_accepted' => 'You accepted :price',
         'answer_declined' => 'You declined :price',
     ],

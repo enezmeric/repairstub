@@ -3,10 +3,12 @@
 namespace App\Http\Controllers\Admin\Concerns;
 
 use App\Admin\Field;
+use App\Repairs\PhotoStore;
 use App\Support\Locales;
 use App\Support\Money;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 /** Validates and reads the inputs that Field describes. */
 trait HandlesFields
@@ -54,7 +56,10 @@ trait HandlesFields
     private function storeImage(Request $request, string $name, ?string $current): ?string
     {
         if ($file = $request->file($name)) {
-            $new = $file->store('uploads', 'public');
+            // Written anew, so EXIF (the place a phone photo was taken) never goes public.
+            [$bytes, $extension] = app(PhotoStore::class)->rewrite($file, $name);
+            $new = 'uploads/'.Str::random(40).".{$extension}";
+            Storage::disk('public')->put($new, $bytes);
         } elseif ($request->boolean("remove_{$name}")) {
             $new = null;
         } else {

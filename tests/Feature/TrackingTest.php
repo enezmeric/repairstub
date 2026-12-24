@@ -215,6 +215,7 @@ class TrackingTest extends TestCase
 
     public function test_wrong_codes_are_limited_for_the_form_and_the_address_together(): void
     {
+        config(['shop.track_limit.per_address' => 10]);
         $repair = $this->repair();
         $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.5']);
 
@@ -242,7 +243,7 @@ class TrackingTest extends TestCase
     public function test_a_flood_from_many_addresses_shortens_the_tries_but_locks_nobody_out(): void
     {
         $repair = $this->repair();
-        config(['shop.track_limit.everyone' => 20]);
+        config(['shop.track_limit.everyone' => 20, 'shop.track_limit.per_address_when_busy' => 3]);
 
         for ($i = 1; $i <= 5; $i++) {
             $this->wrong(4, "198.51.100.{$i}");
@@ -257,6 +258,7 @@ class TrackingTest extends TestCase
 
     public function test_one_ipv6_network_counts_as_one_address(): void
     {
+        config(['shop.track_limit.per_address' => 10]);
         for ($i = 1; $i <= 10; $i++) {
             $this->wrong(1, "2001:db8:1:2::{$i}");
         }

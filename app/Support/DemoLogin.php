@@ -6,10 +6,11 @@ use App\Models\User;
 use Illuminate\Http\Request;
 
 /**
- * The admin / admin account for trying the app on your own computer.
+ * The "admin" account for trying the app on your own computer. app:install gives it a
+ * random password and writes it to the terminal.
  *
- * Everybody knows this password, so it is accepted only when the app is a local copy
- * and the visitor sits at that same computer.
+ * It is a throw-away account, so it is accepted only when the app is a local copy and the
+ * visitor sits at that same computer.
  */
 class DemoLogin
 {

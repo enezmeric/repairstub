@@ -16,7 +16,7 @@ class DashboardController extends Controller
 {
     public function __invoke(Request $request): View
     {
-        $technician = (string) $request->query('technician', '');
+        $technician = $this->queryText($request, 'technician');
 
         $repairs = Repair::query()->open()
             ->with(['status', 'customer', 'device', 'technician'])

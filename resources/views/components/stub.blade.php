@@ -32,7 +32,7 @@
                 <dt>{{ __('admin.promised') }}</dt><dd @class(['is-strong' => $late || $today])>{{ $repair->promised_on->translatedFormat('j M Y') }}</dd>
             @endif
             @if ($repair->estimated_price !== null)
-                <dt>{{ __('admin.price') }}</dt><dd><span class="amount">{{ money($repair->estimated_price) }}</span> <x-price-answer :repair="$repair"/></dd>
+                <dt>{{ __('admin.price') }}</dt><dd><span class="amount">{{ $repair->money($repair->estimated_price) }}</span> <x-price-answer :repair="$repair"/></dd>
             @endif
         </dl>
         @if ($days !== null)

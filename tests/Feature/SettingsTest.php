@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Support\Locales;
+use App\Support\Money;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
@@ -25,9 +26,9 @@ class SettingsTest extends TestCase
         $this->put('/admin/settings/shop', $this->shop())->assertSessionHasNoErrors();
 
         $this->assertSame('My Shop', shop_name());
-        $this->assertSame('€1,250.50', money(125050));
+        $this->assertSame('€1,250.50', Money::format(125050));
         app()->setLocale('tr');
-        $this->assertSame('1.250,50 €', money(125050));
+        $this->assertSame('1.250,50 €', Money::format(125050));
 
         $this->put('/admin/settings/shop', $this->shop(['name' => '', 'currency' => 'XXX', 'whatsapp_code' => '+90']))
             ->assertSessionHasErrors(['name', 'currency', 'whatsapp_code']);

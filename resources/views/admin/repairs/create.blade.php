@@ -1,6 +1,8 @@
 @php
     $devices = $customer?->devices ?? collect();
-    $chosenDevice = (string) old('device_id', request('device', 'new'));
+    $chosenDevice = old('device_id', request('device', 'new'));
+    $chosenDevice = is_scalar($chosenDevice) ? (string) $chosenDevice : 'new';
+    $search = old('customer_search', $term);
     $max = config('shop.photos.max_per_job');
     $megabytes = max(1, (int) floor(App\Repairs\PhotoStore::uploadLimit() / 1048576));
 @endphp
@@ -20,7 +22,7 @@
                 <div class="find">
                     <div class="field">
                         <label for="customer_search">{{ __('admin.job_fields.customer_search') }}</label>
-                        <input id="customer_search" name="customer_search" type="search" value="{{ old('customer_search', $term) }}" autocomplete="off">
+                        <input id="customer_search" name="customer_search" type="search" value="{{ is_string($search) ? $search : '' }}" autocomplete="off">
                     </div>
                     <button class="button is-quiet" name="find" value="1" formnovalidate>{{ __('admin.find') }}</button>
                 </div>
@@ -90,7 +92,7 @@
             <legend>{{ __('admin.job') }}</legend>
             @include('admin.partials.input', ['name' => 'fault', 'text' => __('admin.job_fields.fault'), 'rows' => 3, 'required' => true])
             @include('admin.partials.input', ['name' => 'accessories', 'text' => __('admin.job_fields.accessories')])
-            @include('admin.partials.input', ['name' => 'passcode', 'text' => __('admin.job_fields.passcode'), 'extra' => 'off', 'hint' => __('admin.passcode_hint')])
+            @include('admin.partials.input', ['name' => 'passcode', 'text' => __('admin.job_fields.passcode'), 'extra' => 'off', 'hint' => __('admin.passcode_hint').($errors->any() || session()->hasOldInput() ? ' '.__('admin.passcode_again') : '')])
             @include('admin.repairs.fields', ['repair' => null])
             @include('admin.partials.input', ['name' => 'public_note', 'text' => __('admin.job_fields.public_note'), 'rows' => 2])
             @include('admin.partials.input', ['name' => 'internal_note', 'text' => __('admin.job_fields.internal_note'), 'rows' => 2])

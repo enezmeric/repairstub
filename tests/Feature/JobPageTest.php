@@ -97,7 +97,7 @@ class JobPageTest extends TestCase
         $this->put("/admin/repairs/{$repair->id}/notes", ['public_note' => 'Ordered', 'internal_note' => 'Call first']);
         $this->assertSame(['Ordered', 'Call first'], [$repair->fresh()->public_note, $repair->fresh()->internal_note]);
 
-        $form = ['fault' => 'New fault', 'locale' => 'en', 'estimated_price' => '100.00', 'passcode' => ''];
+        $form = ['fault' => 'New fault', 'locale' => 'en', 'estimated_price' => '100.00', 'passcode' => '', 'price_revision' => '0'];
         $this->put("/admin/repairs/{$repair->id}", $form)->assertSessionHasNoErrors();
         $this->assertSame(['New fault', '1357', 'Ordered', 0], [
             $repair->fresh()->fault, $repair->fresh()->passcode, $repair->fresh()->public_note, $repair->fresh()->price_revision,

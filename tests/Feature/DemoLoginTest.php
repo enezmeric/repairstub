@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
+use Illuminate\Support\Facades\Artisan;
 use Tests\TestCase;
 
 class DemoLoginTest extends TestCase
@@ -19,14 +20,43 @@ class DemoLoginTest extends TestCase
         $this->withoutMiddleware(PreventRequestForgery::class);
     }
 
-    private function install(): void
+    /** The password app:install wrote to the terminal. */
+    private ?string $secret = null;
+
+    private function install(): string
     {
-        $this->artisan('app:install', ['--no-demo' => true, '--no-interaction' => true])->assertSuccessful();
+        $this->assertSame(0, Artisan::call('app:install', ['--no-demo' => true, '--no-interaction' => true]));
+        $output = Artisan::output();
+
+        if (preg_match('/Password:\s+(\S+)/', $output, $found)) {
+            $this->secret = $found[1];
+        }
+
+        return $output;
     }
 
     private function signIn(array $server = [], string $host = 'http://localhost:8102')
     {
-        return $this->withServerVariables(['REMOTE_ADDR' => '127.0.0.1', ...$server])->post("{$host}/admin/login", ['email' => 'admin', 'password' => 'admin']);
+        return $this->withServerVariables(['REMOTE_ADDR' => '127.0.0.1', ...$server])->post("{$host}/admin/login", ['email' => 'admin', 'password' => $this->secret]);
+    }
+
+    public function test_the_trial_password_is_random_and_written_to_the_terminal_only(): void
+    {
+        $output = $this->install();
+        $first = $this->secret;
+        $this->assertGreaterThanOrEqual(12, strlen($first));
+        $this->assertStringContainsString('admin', $output);
+        $this->assertStringContainsString('http://localhost:8102/admin/login', $output);
+        $this->assertTrue(password_verify($first, User::query()->value('password')));
+        $this->assertFalse(password_verify('admin', User::query()->value('password')));
+        $this->get('http://localhost:8102/admin/login')->assertDontSee($first)->assertSee('php artisan app:admin');
+
+        // Installing again changes nothing and shows no password.
+        $this->assertStringNotContainsString('Password:', $this->install());
+
+        User::query()->delete();
+        $this->install();
+        $this->assertNotSame($first, $this->secret);
     }
 
     public function test_trial_login_works_on_your_own_computer(): void
@@ -74,7 +104,7 @@ class DemoLoginTest extends TestCase
     {
         $this->install();
         $this->signIn();
-        $data = ['name' => 'Owner', 'email' => 'owner@example.com', 'locale' => 'en', 'current_password' => 'admin'];
+        $data = ['name' => 'Owner', 'email' => 'owner@example.com', 'locale' => 'en', 'current_password' => $this->secret];
 
         $this->put('http://localhost:8102/admin/account', $data)->assertSessionHasErrors('password');
         $this->put('http://localhost:8102/admin/account', [...$data, 'password' => 'my own long secret', 'password_confirmation' => 'my own long secret'])

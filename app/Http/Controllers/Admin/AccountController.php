@@ -22,7 +22,7 @@ class AccountController extends Controller
     public function update(Request $request): RedirectResponse
     {
         $user = $request->user();
-        // Leaving the trial login must not keep the password everybody knows.
+        // Leaving the trial login must not keep the password that was printed in a terminal.
         $trial = $user->email === DemoLogin::NAME;
 
         $data = $request->validate([

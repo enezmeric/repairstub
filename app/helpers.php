@@ -1,7 +1,6 @@
 <?php
 
 use App\Admin\SettingGroups;
-use App\Support\Money;
 use App\Support\Settings;
 
 if (! function_exists('lroute')) {
@@ -50,13 +49,5 @@ if (! function_exists('label')) {
         }
 
         return $text;
-    }
-}
-
-if (! function_exists('money')) {
-    /** An amount stored in cents, written for people in the current language and the shop's currency. */
-    function money(?int $cents): string
-    {
-        return $cents === null ? '' : Money::format($cents);
     }
 }

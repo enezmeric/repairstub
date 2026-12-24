@@ -15,7 +15,7 @@ class DeviceController extends Controller
 {
     public function index(Request $request): View
     {
-        $words = array_filter(explode(' ', Text::fold(mb_substr((string) $request->query('q'), 0, 100))), fn (string $word) => $word !== '');
+        $words = array_filter(explode(' ', Text::fold($this->queryText($request, 'q'))), fn (string $word) => $word !== '');
 
         $devices = Device::query()->with('customer')->withCount('repairs');
 

@@ -17,12 +17,12 @@
             <img class="mark" src="{{ asset('favicon.svg') }}" alt="" width="44" height="44">
             <h1>{{ shop_name() }}</h1>
         </div>
-        @if ($demo)<p class="hint">{{ __('admin.demo_hint') }} <strong>admin</strong> / <strong>admin</strong></p>@endif
+        @if ($demo)<p class="hint">{{ __('admin.demo_hint') }} <strong>admin</strong>. {{ __('admin.demo_forgot') }} <code>php artisan app:admin</code></p>@endif
         <form class="form sheet" method="post" action="{{ route('admin.login') }}">
             @csrf
             <div class="field">
                 <label for="email">{{ __('admin.account_email') }}</label>
-                <input id="email" name="email" type="text" inputmode="email" autocapitalize="none" spellcheck="false" value="{{ old('email') }}" required autofocus autocomplete="username" @error('email') aria-invalid="true" aria-describedby="email-error" @enderror>
+                <input id="email" name="email" type="text" inputmode="email" autocapitalize="none" spellcheck="false" value="{{ is_string(old('email')) ? old('email') : '' }}" required autofocus autocomplete="username" @error('email') aria-invalid="true" aria-describedby="email-error" @enderror>
                 @error('email')<p class="error" id="email-error">{{ $message }}</p>@enderror
             </div>
             <div class="field">

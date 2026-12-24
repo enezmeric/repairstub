@@ -5,7 +5,8 @@
 .paper { width: 100%; max-width: 210mm; padding: 10mm; font-size: 9.5pt; }
 .cut { padding: 4mm 0; }
 .copy-head { font-size: 9pt; }
-.copy .number { flex: none; max-width: 60mm; }
+/* The room on the right keeps the last letter of right-aligned text inside the printed page. */
+.copy .number { flex: none; max-width: 60mm; padding-right: 1mm; }
 .track { flex: 0 0 42mm; }
 .qr { width: 34mm; height: 34mm; }
 .copy-shop .qr { width: 32mm; height: 32mm; }

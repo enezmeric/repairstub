@@ -7,6 +7,7 @@ use App\Models\Repair;
 use App\Models\Status;
 use App\Models\User;
 use App\Support\Locales;
+use App\Support\Money;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 
@@ -27,6 +28,7 @@ class OpenRepair
                     $repair = new Repair([...$data, 'locale' => $data['locale'] ?? Locales::default()]);
                     $repair->number = max(self::FIRST_NUMBER - 1, (int) Repair::query()->max('number')) + 1;
                     $repair->code = TrackingCode::generate();
+                    $repair->currency = Money::currency();
                     $repair->device()->associate($device);
                     $repair->customer_id = $device->customer_id;
                     $repair->status()->associate(Status::firstOfStage(Stage::Received));

@@ -92,7 +92,7 @@ class NewJobTest extends TestCase
 
         $this->get('/admin/repairs/create')
             ->assertSee('value="Işıl Güneş"', false)->assertSee('value="0555 111 22 33"', false)->assertSee('value="SN-77"', false)
-            ->assertSee('value="12.5.0"', false)->assertSee('Kept note')->assertSee('value="2468"', false);
+            ->assertSee('value="12.5.0"', false)->assertSee('Kept note')->assertDontSee('value="2468"', false);
         $this->assertSame(0, Customer::query()->count());
     }
 

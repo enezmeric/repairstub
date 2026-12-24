@@ -13,6 +13,13 @@ class TrackingLink
         $locale ??= $repair->locale;
         $code = TrackingCode::format($repair->code);
 
+        // On a live site the address is the configured one, whatever the request calls the host.
+        if (app()->isProduction()) {
+            $path = config("shop.locales.{$locale}.track", 'track');
+
+            return rtrim((string) config('app.url'), '/')."/{$locale}/{$path}/{$code}";
+        }
+
         return Route::has("{$locale}.track.show")
             ? route("{$locale}.track.show", ['code' => $code])
             : url("{$locale}/track/{$code}");

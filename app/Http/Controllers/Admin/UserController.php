@@ -76,7 +76,8 @@ class UserController extends Controller
     public function destroy(Request $request, User $user): RedirectResponse
     {
         abort_if($user->is($request->user()), 403);
-        $user->delete();
+        // Checking for another owner and deleting are one step: two cannot delete each other.
+        DB::transaction(fn () => $user->delete());
 
         return back()->with('status', __('admin.deleted'));
     }

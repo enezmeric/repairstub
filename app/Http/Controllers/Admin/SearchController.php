@@ -11,7 +11,7 @@ class SearchController extends Controller
 {
     public function __invoke(Request $request, Search $search): View
     {
-        $term = mb_substr(trim((string) $request->query('q')), 0, 100);
+        $term = $this->queryText($request, 'q');
 
         return view('admin.search', [
             'term' => $term,

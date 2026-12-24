@@ -23,6 +23,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectUsersTo(fn () => route('admin.dashboard'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // A device's lock code is not kept for the next page either.
+        $exceptions->dontFlash(['passcode']);
+
         // More photos than PHP accepts in one go: say so instead of failing.
         $exceptions->render(fn (PostTooLargeException $e) => response()->view('errors.413', [], 413));
         $exceptions->shouldRenderJsonWhen(

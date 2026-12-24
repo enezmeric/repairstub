@@ -25,10 +25,10 @@
             <div><dt>{{ __('public.receipt.fault') }}</dt><dd>{{ $fault }} @if ($shortened)<em>{{ __('public.receipt.shortened') }}</em>@endif</dd></div>
             <div><dt>{{ __('public.receipt.accessories') }}</dt><dd>{{ $accessories ?: '—' }}</dd></div>
             @if ($repair->estimated_price !== null)
-                <div><dt>{{ __($repair->price_answer === App\Repairs\PriceAnswer::Accepted ? 'public.receipt.price' : 'public.receipt.estimate') }}</dt><dd class="amount">{{ money($repair->estimated_price) }}</dd></div>
+                <div><dt>{{ __($repair->price_answer === App\Repairs\PriceAnswer::Accepted ? 'public.receipt.price' : 'public.receipt.estimate') }}</dt><dd class="amount">{{ $repair->money($repair->estimated_price) }}</dd></div>
             @endif
             @if ($repair->promised_on)<div><dt>{{ __('public.receipt.promised') }}</dt><dd>{{ $repair->promised_on->translatedFormat('j M Y') }}</dd></div>@endif
-            @if (! $customer && $repair->passcode !== null)<div><dt>{{ __('public.receipt.passcode') }}</dt><dd>{{ __('public.receipt.yes') }}</dd></div>@endif
+            @if (! $customer && $repair->hasPasscode())<div><dt>{{ __('public.receipt.passcode') }}</dt><dd>{{ __('public.receipt.yes') }}</dd></div>@endif
         </dl>
         <figure class="track">
             <img class="qr" src="{{ $qr }}" alt="{{ $link }}">

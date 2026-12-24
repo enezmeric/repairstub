@@ -22,9 +22,13 @@ class AppServiceProvider extends ServiceProvider
         Model::shouldBeStrict(! $this->app->isProduction());
         Password::defaults(fn () => Password::min(10));
 
-        RateLimiter::for('login', fn (Request $request) => [
-            Limit::perMinute(5)->by(mb_strtolower((string) $request->input('email')).'|'.$request->ip()),
-            Limit::perMinute(20)->by($request->ip()),
-        ]);
+        RateLimiter::for('login', function (Request $request) {
+            $email = $request->input('email');
+
+            return [
+                Limit::perMinute(5)->by(mb_strtolower(is_string($email) ? $email : '').'|'.$request->ip()),
+                Limit::perMinute(20)->by($request->ip()),
+            ];
+        });
     }
 }

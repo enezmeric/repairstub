@@ -5,8 +5,11 @@ namespace App\Repairs;
 use Illuminate\Support\Facades\RateLimiter;
 
 /**
- * Slows down guessing of tracking codes. Only wrong codes are counted, so a customer with
- * the right one is never slowed, and a right code does not clear the count.
+ * Slows down guessing of tracking codes. Only wrong codes are counted and a right code
+ * does not clear the count. An address that has used up its tries is turned away for the
+ * rest of the window, right code or not: otherwise guessing would go on. Many people can
+ * share one address (mobile networks, shop Wi-Fi), so the limit is generous; the codes are
+ * far too many to guess at that rate.
  *
  * There is deliberately no limit that shuts out everyone: it would let anybody lock real
  * customers out. When wrong codes pour in from many addresses, each address gets fewer
@@ -46,7 +49,12 @@ class TrackingGuard
     private function key(string $ip): string
     {
         if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6)) {
-            $ip = bin2hex(substr((string) inet_pton($ip), 0, 8));
+            $packed = (string) inet_pton($ip);
+
+            // An IPv4 address written as IPv6 (::ffff:1.2.3.4) is that one IPv4 address.
+            $ip = str_starts_with($packed, str_repeat("\0", 10)."\xff\xff")
+                ? (string) inet_ntop(substr($packed, 12))
+                : bin2hex(substr($packed, 0, 8));
         }
 
         return self::EVERYONE.':'.$ip;

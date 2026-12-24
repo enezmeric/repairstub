@@ -14,6 +14,8 @@
         $mine => old($name, $value ?? ''),
         default => $value ?? '',
     };
+    // A list sent instead of a text (name[]=x) is not put back.
+    $current = is_scalar($current) ? $current : '';
     $problem = $mine ? $errors->first($name) : '';
     $described = trim(($problem ? "{$id}-error " : '').($hint ? "{$id}-hint" : ''));
     $common = new Illuminate\View\ComponentAttributeBag(array_filter([

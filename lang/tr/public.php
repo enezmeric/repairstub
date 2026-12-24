@@ -61,6 +61,8 @@ return [
         'created' => 'Cihaz teslim alındı',
         'status' => 'Durum: :status',
         'price' => 'Size fiyat bildirildi: :price',
+        'price_changed' => 'Fiyat değişti: :price',
+        'price_removed' => 'Fiyat kaldırıldı',
         'answer_accepted' => ':price fiyatı kabul ettiniz',
         'answer_declined' => ':price fiyatı reddettiniz',
     ],

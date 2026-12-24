@@ -41,9 +41,11 @@ class RepairPhotoController extends Controller
 
         $pictures = array_map($photos->encode(...), array_values($request->file('photos')));
 
-        foreach ($pictures as $picture) {
-            $photos->add($repair, $picture);
-        }
+        $photos->transaction(function () use ($photos, $repair, $pictures) {
+            foreach ($pictures as $picture) {
+                $photos->add($repair, $picture);
+            }
+        });
 
         return redirect()->route('admin.repairs.show', $repair)->withFragment('photos')->with('status', __('admin.saved'));
     }

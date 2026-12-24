@@ -1,0 +1,84 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Tests (PHP ${{ matrix.php }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.3', '8.4']
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: exif, gd, mbstring, pdo_sqlite
+          coverage: none
+      - run: composer install --no-interaction --prefer-dist
+      - run: cp .env.example .env && php artisan key:generate
+      - run: vendor/bin/pint --test
+      - run: php artisan test
+      - run: composer audit
+
+  fresh-install:
+    name: Clean install
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: exif, gd, mbstring, pdo_sqlite
+          coverage: none
+      - run: composer setup --no-interaction | tee setup.log
+      - name: The installed app answers
+        run: |
+          php artisan serve --port=8102 > serve.log 2>&1 &
+          for path in /en/track /tr/takip /admin/login /brand.css; do
+            code=$(curl --silent --output /dev/null --write-out '%{http_code}' \
+              --retry 10 --retry-delay 1 --retry-connrefused "http://localhost:8102$path")
+            echo "$path $code"
+            if [ "$code" != 200 ]; then
+              cat serve.log storage/logs/*.log
+              exit 1
+            fi
+          done
+      - name: The printed trial password signs in
+        run: |
+          password=$(awk '$1 == "Password:" { print $2 }' setup.log)
+          test -n "$password"
+          token=$(curl --silent --cookie-jar jar --cookie jar http://localhost:8102/admin/login \
+            | sed -n 's/.*name="_token" value="\([^"]*\)".*/\1/p')
+          target=$(curl --silent --cookie-jar jar --cookie jar --output /dev/null --write-out '%{redirect_url}' \
+            --data-urlencode "_token=$token" --data-urlencode "email=admin" --data-urlencode "password=$password" \
+            http://localhost:8102/admin/login)
+          echo "$target"
+          test "$target" = http://localhost:8102/admin
+
+  secrets:
+    name: Secret scan
+    runs-on: ubuntu-latest
+    env:
+      GITLEAKS_VERSION: '8.30.1'
+      GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Install gitleaks
+        run: |
+          archive="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl --fail --silent --show-error --location --output "$RUNNER_TEMP/$archive" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/$archive"
+          echo "${GITLEAKS_SHA256}  $RUNNER_TEMP/$archive" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP" gitleaks
+      - run: '"$RUNNER_TEMP/gitleaks" git --redact --no-banner .'

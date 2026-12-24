@@ -3,7 +3,6 @@
 namespace App\Repairs;
 
 use App\Models\Repair;
-use App\Support\Money;
 use App\Support\Phone;
 
 /**
@@ -21,7 +20,7 @@ class CustomerMessage
             '{device}' => $repair->device->title(),
             '{code}' => TrackingCode::format($repair->code),
             '{link}' => TrackingLink::for($repair),
-            '{price}' => $repair->estimated_price === null ? '—' : Money::format($repair->estimated_price, $repair->locale),
+            '{price}' => $repair->estimated_price === null ? '—' : $repair->money($repair->estimated_price, $repair->locale),
             '{shop}' => shop_name(),
         ]));
     }

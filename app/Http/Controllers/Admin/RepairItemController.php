@@ -6,31 +6,49 @@ use App\Admin\MoneyAmount;
 use App\Http\Controllers\Controller;
 use App\Models\Repair;
 use App\Models\RepairItem;
+use App\Repairs\SetPrice;
 use App\Support\Money;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 /** Parts and labour of a job. */
 class RepairItemController extends Controller
 {
-    public function store(Request $request, Repair $repair): RedirectResponse
+    public function store(Request $request, Repair $repair, SetPrice $price): RedirectResponse
     {
-        $repair->items()->create($this->read($request));
+        $data = $this->read($request);
+
+        DB::transaction(function () use ($repair, $data, $price) {
+            $repair->items()->create($data);
+            $price->linesChanged($repair);
+        });
 
         return $this->back($repair, 'saved');
     }
 
-    public function update(Request $request, Repair $repair, RepairItem $item): RedirectResponse
+    public function update(Request $request, Repair $repair, RepairItem $item, SetPrice $price): RedirectResponse
     {
-        $item->update($this->read($request));
+        $data = $this->read($request);
+
+        DB::transaction(function () use ($repair, $item, $data, $price) {
+            $item->update($data);
+
+            if ($item->wasChanged()) {
+                $price->linesChanged($repair);
+            }
+        });
 
         return $this->back($repair, 'saved');
     }
 
-    public function destroy(Repair $repair, RepairItem $item): RedirectResponse
+    public function destroy(Repair $repair, RepairItem $item, SetPrice $price): RedirectResponse
     {
-        $item->delete();
+        DB::transaction(function () use ($repair, $item, $price) {
+            $item->delete();
+            $price->linesChanged($repair);
+        });
 
         return $this->back($repair, 'deleted');
     }

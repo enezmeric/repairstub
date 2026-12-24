@@ -33,7 +33,7 @@ class AnswerPrice
             }
 
             $repair->refresh()->load('status');
-            $repair->record('price_answer', ['answer' => $answer->value, 'price' => $repair->estimated_price, 'revision' => $revision], true);
+            $repair->record('price_answer', ['answer' => $answer->value, 'price' => $repair->estimated_price, 'currency' => $repair->currency, 'revision' => $revision], true);
 
             // No means back on the bench: the shop decides what happens next.
             $stage = $accept ? Stage::Repairing : Stage::Inspecting;

@@ -2,6 +2,7 @@
     use App\Repairs\PriceAnswer;
     use App\Repairs\Stage;
     use App\Repairs\TrackingCode;
+    use App\Support\Money;
 
     $code = TrackingCode::format($repair->code);
     $closed = $repair->isClosed();
@@ -30,7 +31,7 @@
     @if ($asking)
         <section class="sheet price is-waiting" aria-labelledby="price-title">
             <h2 id="price-title">{{ __('public.price.question') }}</h2>
-            <p class="amount price-big">{{ money($repair->estimated_price) }}</p>
+            <p class="amount price-big">{{ $repair->money($repair->estimated_price) }}</p>
             @include('public.price-items')
             <p>{{ __('public.price.hint') }}</p>
             <form class="choice" method="get" action="{{ lroute('track.confirm', ['code' => $code]) }}">
@@ -42,7 +43,7 @@
     @elseif ($repair->estimated_price !== null)
         <section class="sheet price" aria-labelledby="price-title">
             <h2 id="price-title">{{ __('public.price.title') }}</h2>
-            <p class="amount price-big">{{ money($repair->estimated_price) }}</p>
+            <p class="amount price-big">{{ $repair->money($repair->estimated_price) }}</p>
             @if ($answered)
                 <p class="answer is-{{ $repair->price_answer->value }}">{{ __("public.price.{$repair->price_answer->value}", ['date' => $repair->price_answered_at?->translatedFormat('j F Y')]) }}</p>
             @endif
@@ -78,8 +79,12 @@
                     $data = $event->data ?? [];
                     $line = match ($event->type) {
                         'status' => __('public.events.status', ['status' => $data['to']['name'][$locale] ?? $data['to']['name'][$fallback] ?? '']),
-                        'price' => __('public.events.price', ['price' => money($data['price'])]),
-                        'price_answer' => __("public.events.answer_{$data['answer']}", ['price' => money($data['price'])]),
+                        'price' => match (true) {
+                            $data['price'] === null => __('public.events.price_removed'),
+                            $data['asked'] => __('public.events.price', ['price' => Money::format($data['price'], currency: $data['currency'])]),
+                            default => __('public.events.price_changed', ['price' => Money::format($data['price'], currency: $data['currency'])]),
+                        },
+                        'price_answer' => __("public.events.answer_{$data['answer']}", ['price' => Money::format($data['price'], currency: $data['currency'])]),
                         'note' => $data['text'],
                         default => __('public.events.created'),
                     };

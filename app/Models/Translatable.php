@@ -3,7 +3,6 @@
 namespace App\Models;
 
 use App\Support\Locales;
-use Illuminate\Database\Eloquent\Builder;
 
 /** Text columns that hold one value per language as JSON: {"en": "...", "tr": "..."}. */
 trait Translatable
@@ -21,22 +20,5 @@ trait Translatable
         return ($values[$locale ?? app()->getLocale()] ?? null)
             ?: ($values[Locales::default()] ?? null)
             ?: null;
-    }
-
-    public function scopeWhereSlug(Builder $query, string $slug): void
-    {
-        $locale = app()->getLocale();
-        $default = Locales::default();
-
-        $query->where(function (Builder $query) use ($slug, $locale, $default) {
-            $query->where("slug->{$locale}", $slug);
-
-            // Untranslated records are linked with their default-language slug.
-            if ($locale !== $default) {
-                $query->orWhere(fn (Builder $query) => $query
-                    ->whereNull("slug->{$locale}")
-                    ->where("slug->{$default}", $slug));
-            }
-        });
     }
 }

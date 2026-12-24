@@ -8,6 +8,7 @@ use App\Repairs\AnswerPrice;
 use App\Repairs\AskPrice;
 use App\Repairs\ChangeStatus;
 use App\Repairs\PriceAnswer;
+use App\Repairs\SetPrice;
 use App\Repairs\Stage;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -94,7 +95,7 @@ class RepairTest extends TestCase
 
         $this->assertSame([125050, 1, PriceAnswer::Waiting], [$repair->estimated_price, $repair->price_revision, $repair->price_answer]);
         $this->assertSame(Stage::Approval, $repair->status->stage);
-        $this->assertSame(['price' => 125050, 'revision' => 1], $repair->events()->where('type', 'price')->first()->data);
+        $this->assertSame(['price' => 125050, 'currency' => 'TRY', 'revision' => 1, 'asked' => true], $repair->events()->where('type', 'price')->first()->data);
     }
 
     public function test_yes_starts_the_repair_and_no_goes_back_to_the_bench(): void
@@ -137,12 +138,12 @@ class RepairTest extends TestCase
         $repair = $this->ask($this->repair(), 50000);
         $this->answer($repair, true);
 
-        $repair->refresh()->update(['estimated_price' => 60000]);
+        app(SetPrice::class)($repair->refresh(), 60000);
         $this->assertSame([PriceAnswer::None, 2, null], [$repair->price_answer, $repair->price_revision, $repair->price_answered_at]);
 
         // While waiting, the customer has to see the new price first.
         $waiting = $this->ask($this->repair(), 50000);
-        $waiting->update(['estimated_price' => 70000]);
+        app(SetPrice::class)($waiting, 70000);
         $this->assertSame(PriceAnswer::Waiting, $waiting->fresh()->price_answer);
         $this->assertFalse($this->answer($waiting, true, 1));
         $this->assertTrue($this->answer($waiting, true, 2));

@@ -14,7 +14,7 @@ class CustomerController extends Controller
 {
     public function index(Request $request, Search $search): View
     {
-        $term = mb_substr(trim((string) $request->query('q')), 0, 100);
+        $term = $this->queryText($request, 'q');
         $query = $term === '' ? Customer::query()->orderBy('search_text') : $search->customers($term);
 
         return view('admin.customers.index', ['customers' => $query->withCount('repairs')->paginate(30)->withQueryString()]);

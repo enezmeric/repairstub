@@ -39,7 +39,7 @@
         </nav>
         <form class="bar-search" role="search" action="{{ route('admin.search') }}">
             <label class="sr-only" for="top-q">{{ __('admin.search_label') }}</label>
-            <input id="top-q" name="q" type="search" value="{{ request()->routeIs('admin.search') ? request('q') : '' }}" placeholder="{{ __('admin.search_placeholder') }}">
+            <input id="top-q" name="q" type="search" value="{{ request()->routeIs('admin.search') && is_string(request('q')) ? request('q') : '' }}" placeholder="{{ __('admin.search_placeholder') }}">
             <button class="button is-quiet">{{ __('admin.search') }}</button>
         </form>
         <a class="button bar-new" href="{{ route('admin.repairs.create') }}">{{ __('admin.new_job') }}</a>
@@ -48,6 +48,9 @@
     <main id="main" @class(['panel-main', 'is-wide' => $wide])>
         @if (auth()->user()->email === App\Support\DemoLogin::NAME)
             <p class="demo-note">{{ __('admin.demo_notice') }} <a href="{{ route('admin.account') }}">{{ __('admin.demo_change') }}</a></p>
+        @endif
+        @if (auth()->user()->isOwner() && ! config('trustedproxy.proxies') && request()->headers->has('X-Forwarded-For'))
+            <p class="demo-note">{{ __('admin.proxy_warning') }}</p>
         @endif
         @if ($heading)
             <div class="page-head"><h1>{{ $title }}</h1>{{ $actions ?? '' }}</div>

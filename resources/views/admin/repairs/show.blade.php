@@ -78,18 +78,20 @@
                     <dt>{{ __('admin.technician') }}</dt><dd>{{ $repair->technician?->name ?? __('admin.unassigned') }}</dd>
                     <dt>{{ __('admin.job_fields.locale') }}</dt><dd>{{ App\Support\Locales::name($repair->locale) }}</dd>
                 </dl>
-                @if ($repair->passcode !== null)
+                @if (($code = $repair->readablePasscode()) !== null)
                     <details class="passcode">
                         <summary>{{ __('admin.show_passcode') }}</summary>
-                        <p class="code">{{ $repair->passcode }}</p>
+                        <p class="code">{{ $code }}</p>
                     </details>
+                @elseif ($repair->hasPasscode())
+                    <p class="notice">{{ __('admin.passcode_unreadable') }}</p>
                 @endif
             </section>
 
             <section @class(['sheet', 'is-waiting' => $waiting]) id="price" aria-labelledby="price-title">
                 <h2 id="price-title">{{ __('admin.price') }}</h2>
                 <p class="price-now">
-                    <span class="amount is-big">{{ $repair->estimated_price === null ? '—' : money($repair->estimated_price) }}</span>
+                    <span class="amount is-big">{{ $repair->estimated_price === null ? '—' : $repair->money($repair->estimated_price) }}</span>
                     <x-price-answer :repair="$repair"/>
                     @if ($repair->price_answered_at)<span class="hint">{{ $repair->price_answered_at->translatedFormat('j M, H:i') }}</span>@endif
                 </p>
@@ -99,7 +101,7 @@
                         @include('admin.partials.input', ['name' => 'price', 'text' => __('admin.job_fields.price'), 'value' => Money::input($total > 0 ? $total : $repair->estimated_price), 'required' => true, 'attrs' => ['inputmode' => 'decimal']])
                         <button class="button">{{ __('admin.ask_customer') }}</button>
                     </form>
-                    <p class="hint">{{ $total > 0 ? __('admin.price_from_items', ['total' => money($total)]) : __('admin.ask_hint') }}</p>
+                    <p class="hint">{{ $total > 0 ? __('admin.price_from_items', ['total' => $repair->money($total)]) : __('admin.ask_hint') }}</p>
                 @endunless
             </section>
 
@@ -111,8 +113,8 @@
                             @php $mine = $editing === "item-{$item->id}"; @endphp
                             <li class="row">
                                 <span class="row-main"><span class="tag">{{ __("admin.item_kinds.{$item->kind}") }}</span> {{ $item->name }}</span>
-                                <span class="amount">{{ $item->quantity }} × {{ money($item->unit_price) }}</span>
-                                <strong class="amount row-side">{{ money($item->total()) }}</strong>
+                                <span class="amount">{{ $item->quantity }} × {{ $repair->money($item->unit_price) }}</span>
+                                <strong class="amount row-side">{{ $repair->money($item->total()) }}</strong>
                                 <details class="edit" @if ($mine) open @endif>
                                     <summary>{{ __('admin.edit') }}<span class="sr-only">: {{ $item->name }}</span></summary>
                                     <form class="item-form" method="post" action="{{ route('admin.repairs.items.update', [$repair, $item]) }}">
@@ -125,7 +127,7 @@
                             </li>
                         @endforeach
                     </ul>
-                    <p class="total"><span>{{ __('admin.total') }}</span> <strong class="amount">{{ money($total) }}</strong></p>
+                    <p class="total"><span>{{ __('admin.total') }}</span> <strong class="amount">{{ $repair->money($total) }}</strong></p>
                 @endif
                 <details class="add" @if ($editing === 'item-new' || $repair->items->isEmpty()) open @endif>
                     <summary>{{ __('admin.add_item') }}</summary>
@@ -192,8 +194,12 @@
                             $name = fn (array $status) => $status['name'][app()->getLocale()] ?? $status['name'][App\Support\Locales::default()] ?? '';
                             $line = match ($event->type) {
                                 'status' => __('admin.events.status', ['from' => $name($data['from']), 'to' => $name($data['to'])]),
-                                'price' => __('admin.events.price', ['price' => money($data['price'])]),
-                                'price_answer' => __("admin.events.answer_{$data['answer']}", ['price' => money($data['price'])]),
+                                'price' => match (true) {
+                                    $data['price'] === null => __('admin.events.price_removed'),
+                                    $data['asked'] => __('admin.events.price', ['price' => Money::format($data['price'], currency: $data['currency'])]),
+                                    default => __('admin.events.price_changed', ['price' => Money::format($data['price'], currency: $data['currency'])]),
+                                },
+                                'price_answer' => __("admin.events.answer_{$data['answer']}", ['price' => Money::format($data['price'], currency: $data['currency'])]),
                                 'note' => $data['text'],
                                 default => __('admin.events.created'),
                             };

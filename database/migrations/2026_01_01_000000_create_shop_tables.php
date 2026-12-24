@@ -64,6 +64,8 @@ return new class extends Migration
             // Encrypted by the model, so it must be text.
             $table->text('passcode')->nullable();
             $table->unsignedBigInteger('estimated_price')->nullable();
+            // Taken from the settings when the job is opened and kept: amounts never change meaning.
+            $table->string('currency', 3);
             $table->date('promised_on')->nullable();
             $table->text('public_note')->nullable();
             $table->text('internal_note')->nullable();

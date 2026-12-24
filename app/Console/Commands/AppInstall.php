@@ -11,13 +11,18 @@ use App\Support\Settings;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
+use Illuminate\Support\Str;
 
 #[Signature('app:install {--no-demo : Skip the demo content} {--no-admin : Do not create an owner account}')]
 #[Description('Prepare the database, load the demo shop and create the first owner')]
 class AppInstall extends Command
 {
+    private ?string $trialPassword = null;
+
     public function handle(Settings $settings, DefaultStatuses $statuses, DemoShop $demo): int
     {
+        $this->trialPassword = null;
+
         // Only when there is none: a new key would make stored lock codes unreadable.
         if (! config('app.key')) {
             $this->call('key:generate', ['--force' => true]);
@@ -50,9 +55,32 @@ class AppInstall extends Command
             $this->createOwner();
         }
 
-        $this->components->info('Ready. Panel: '.route('admin.login'));
+        $this->summary();
 
         return self::SUCCESS;
+    }
+
+    /** Last on the screen after "composer setup": where to go and, once, the trial password. */
+    private function summary(): void
+    {
+        $this->components->info('Ready.');
+
+        if ($this->laravel->isLocal()) {
+            $port = parse_url((string) config('app.url'), PHP_URL_PORT) ?: 8102;
+            $this->line("  Start:     php artisan serve --port={$port}");
+        }
+
+        $this->line('  Panel:     '.route('admin.login'));
+
+        if ($this->trialPassword !== null) {
+            $this->line('  User:      '.DemoLogin::NAME);
+            $this->line("  Password:  {$this->trialPassword}");
+            $this->newLine();
+            $this->line('  This password is shown only now and works only on this computer.');
+            $this->line('  Forgot it? Run: php artisan app:admin');
+        }
+
+        $this->newLine();
     }
 
     private function createOwner(): void
@@ -70,8 +98,8 @@ class AppInstall extends Command
             User::createAs(User::OWNER, 'Admin', $email, $secret);
             $this->components->info("Owner created: {$email}");
         } elseif (DemoLogin::allowedByConfig()) {
-            User::createAs(User::OWNER, 'Admin', DemoLogin::NAME, DemoLogin::NAME);
-            $this->components->warn('Trial login: admin / admin. It works only on this computer. Set your own under Account, or run: php artisan app:admin');
+            $this->trialPassword = Str::password(16, symbols: false);
+            User::createAs(User::OWNER, 'Admin', DemoLogin::NAME, $this->trialPassword);
         } elseif ($this->input->isInteractive()) {
             $this->call('app:admin');
         } else {
