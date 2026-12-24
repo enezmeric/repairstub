@@ -1,5 +1,5 @@
 <x-admin-layout :title="__('admin.edit_user')">
-    <form class="form" method="post" action="{{ route('admin.users.update', $person) }}">
+    <form class="form sheet" method="post" action="{{ route('admin.users.update', $person) }}">
         @csrf @method('put')
         @include('admin.partials.input', ['name' => 'name', 'text' => __('admin.account_name'), 'value' => $person->name, 'required' => true])
         @include('admin.partials.input', ['name' => 'email', 'text' => __('admin.account_email'), 'type' => 'email', 'value' => $person->email, 'required' => true])

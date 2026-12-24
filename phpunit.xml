@@ -19,7 +19,7 @@
     </source>
     <php>
         <env name="APP_ENV" value="testing"/>
-        <env name="APP_NAME" value="Repair Tracker"/>
+        <env name="APP_NAME" value="RepairStub"/>
         <env name="APP_URL" value="http://localhost:8102"/>
         <env name="APP_LOCALE" value="en"/>
         <env name="APP_FALLBACK_LOCALE" value="en"/>

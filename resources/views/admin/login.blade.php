@@ -5,14 +5,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
     <title>{{ __('admin.sign_in') }} | {{ shop_name() }}</title>
+    <meta name="theme-color" content="#d3dbd6">
+    <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
+    <link rel="stylesheet" href="{{ asset('css/base.css') }}?v={{ filemtime(public_path('css/base.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/panel.css') }}?v={{ filemtime(public_path('css/panel.css')) }}">
     <link rel="stylesheet" href="{{ route('theme') }}">
 </head>
 <body class="login">
     <main class="login-main">
-        <h1>{{ shop_name() }}</h1>
+        <div class="login-head">
+            <img class="mark" src="{{ asset('favicon.svg') }}" alt="" width="44" height="44">
+            <h1>{{ shop_name() }}</h1>
+        </div>
         @if ($demo)<p class="hint">{{ __('admin.demo_hint') }} <strong>admin</strong> / <strong>admin</strong></p>@endif
-        <form class="form" method="post" action="{{ route('admin.login') }}">
+        <form class="form sheet" method="post" action="{{ route('admin.login') }}">
             @csrf
             <div class="field">
                 <label for="email">{{ __('admin.account_email') }}</label>

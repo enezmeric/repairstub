@@ -8,21 +8,23 @@
                 <span class="row-main"><x-status-badge :status="$status"/> <span>{{ $status->stage->label() }}</span></span>
                 @unless ($status->active)<span class="tag">{{ __('admin.inactive') }}</span>@endunless
                 <span class="row-side">{{ trans_choice('admin.job_count', $status->repairs_count, ['count' => $status->repairs_count]) }}</span>
-                @foreach (['up' => '↑', 'down' => '↓'] as $direction => $arrow)
-                    <form method="post" action="{{ route('admin.statuses.move', $status) }}">
+                <div class="row-actions">
+                    @foreach (['up' => '↑', 'down' => '↓'] as $direction => $arrow)
+                        <form method="post" action="{{ route('admin.statuses.move', $status) }}">
+                            @csrf @method('patch')
+                            <input type="hidden" name="direction" value="{{ $direction }}">
+                            <button class="button is-quiet" aria-label="{{ __("admin.move_{$direction}") }}: {{ $status->t('name') }}">{{ $arrow }}</button>
+                        </form>
+                    @endforeach
+                    <form method="post" action="{{ route('admin.statuses.toggle', $status) }}">
                         @csrf @method('patch')
-                        <input type="hidden" name="direction" value="{{ $direction }}">
-                        <button class="button is-quiet" aria-label="{{ __("admin.move_{$direction}") }}: {{ $status->t('name') }}">{{ $arrow }}</button>
+                        <button class="button is-quiet">{{ $status->active ? __('admin.switch_off') : __('admin.switch_on') }}</button>
                     </form>
-                @endforeach
-                <form method="post" action="{{ route('admin.statuses.toggle', $status) }}">
-                    @csrf @method('patch')
-                    <button class="button is-quiet">{{ $status->active ? __('admin.switch_off') : __('admin.switch_on') }}</button>
-                </form>
-                <a href="{{ route('admin.statuses.edit', $status) }}">{{ __('admin.edit') }}</a>
-                @unless ($status->repairs_count)
-                    @include('admin.partials.delete', ['action' => route('admin.statuses.destroy', $status)])
-                @endunless
+                    <a href="{{ route('admin.statuses.edit', $status) }}">{{ __('admin.edit') }}</a>
+                    @unless ($status->repairs_count)
+                        @include('admin.partials.delete', ['action' => route('admin.statuses.destroy', $status)])
+                    @endunless
+                </div>
             </li>
         @endforeach
     </ul>

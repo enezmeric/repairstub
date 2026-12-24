@@ -1,18 +1,33 @@
-{{-- $name (dot syntax), $text, $value, optional $type, $rows, $hint, $required, $lang --}}
+{{--
+    $name (dot syntax), $text, $value, optional $type, $rows, $hint, $required, $lang, $extra
+    (autocomplete), $attrs (more attributes), $field_id. With several forms of the same names on
+    one page, $mine = false keeps the other form's typed values and errors out of this one.
+--}}
 @php
     $type ??= 'text'; $rows ??= null; $hint ??= null; $required ??= false; $lang ??= null; $extra ??= ''; $placeholder ??= null;
-    $id = str_replace('.', '-', $name);
+    $attrs ??= []; $mine ??= true;
+    $id = $field_id ?? str_replace('.', '-', $name);
     $parts = explode('.', $name);
     $html = array_shift($parts).implode('', array_map(fn ($part) => "[{$part}]", $parts));
-    $current = $type === 'password' ? '' : old($name, $value ?? '');
+    $current = match (true) {
+        $type === 'password' => '',
+        $mine => old($name, $value ?? ''),
+        default => $value ?? '',
+    };
+    $problem = $mine ? $errors->first($name) : '';
+    $described = trim(($problem ? "{$id}-error " : '').($hint ? "{$id}-hint" : ''));
+    $common = new Illuminate\View\ComponentAttributeBag(array_filter([
+        'id' => $id, 'name' => $html, 'placeholder' => $placeholder, 'lang' => $lang, 'autocomplete' => $extra,
+        'required' => $required, 'aria-invalid' => $problem ? 'true' : null, 'aria-describedby' => $described, ...$attrs,
+    ], fn ($value) => $value !== null && $value !== '' && $value !== false));
 @endphp
 <div class="field">
     <label for="{{ $id }}">{{ $text }}</label>
     @if ($rows)
-        <textarea id="{{ $id }}" name="{{ $html }}" rows="{{ $rows }}" @if ($placeholder) placeholder="{{ $placeholder }}" @endif @if ($lang) lang="{{ $lang }}" @endif @required($required) @error($name) aria-invalid="true" aria-describedby="{{ $id }}-error" @enderror>{{ $current }}</textarea>
+        <textarea rows="{{ $rows }}" {{ $common }}>{{ $current }}</textarea>
     @else
-        <input id="{{ $id }}" name="{{ $html }}" type="{{ $type }}" value="{{ $current }}" @if ($placeholder) placeholder="{{ $placeholder }}" @endif @if ($lang) lang="{{ $lang }}" @endif @if ($extra) autocomplete="{{ $extra }}" @endif @required($required) @error($name) aria-invalid="true" aria-describedby="{{ $id }}-error" @enderror>
+        <input type="{{ $type }}" value="{{ $current }}" {{ $common }}>
     @endif
-    @error($name)<p class="error" id="{{ $id }}-error">{{ $message }}</p>@enderror
-    @if ($hint)<p class="hint">{{ $hint }}</p>@endif
+    @if ($problem)<p class="error" id="{{ $id }}-error">{{ $problem }}</p>@endif
+    @if ($hint)<p class="hint" id="{{ $id }}-hint">{{ $hint }}</p>@endif
 </div>

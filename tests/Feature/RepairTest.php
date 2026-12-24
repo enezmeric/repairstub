@@ -78,6 +78,16 @@ class RepairTest extends TestCase
         $this->assertNull($repair->fresh()->passcode);
     }
 
+    public function test_cancelling_forgets_the_lock_code_too(): void
+    {
+        $repair = $this->repair(['passcode' => '4321']);
+
+        $this->move($repair, Stage::Cancelled);
+
+        $this->assertNull($repair->fresh()->passcode);
+        $this->assertNull($repair->fresh()->handed_over_at);
+    }
+
     public function test_asking_for_a_price_waits_for_the_customer(): void
     {
         $repair = $this->ask($this->repair(), 125050)->fresh();

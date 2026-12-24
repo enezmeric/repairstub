@@ -21,6 +21,25 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('logout', [Admin\SessionController::class, 'destroy'])->name('logout');
         Route::get('account', [Admin\AccountController::class, 'edit'])->name('account');
         Route::put('account', [Admin\AccountController::class, 'update'])->name('account.update');
+        Route::view('menu', 'admin.menu')->name('menu');
+        Route::get('search', Admin\SearchController::class)->name('search');
+
+        Route::resource('repairs', Admin\RepairController::class)->except('destroy');
+        Route::patch('repairs/{repair}/status', [Admin\RepairController::class, 'status'])->name('repairs.status');
+        Route::post('repairs/{repair}/price', [Admin\RepairController::class, 'price'])->name('repairs.price');
+        Route::put('repairs/{repair}/notes', [Admin\RepairController::class, 'notes'])->name('repairs.notes');
+        // An item or photo is only found under its own job.
+        Route::scopeBindings()->group(function () {
+            Route::post('repairs/{repair}/items', [Admin\RepairItemController::class, 'store'])->name('repairs.items.store');
+            Route::put('repairs/{repair}/items/{item}', [Admin\RepairItemController::class, 'update'])->name('repairs.items.update');
+            Route::delete('repairs/{repair}/items/{item}', [Admin\RepairItemController::class, 'destroy'])->name('repairs.items.destroy');
+            Route::post('repairs/{repair}/photos', [Admin\RepairPhotoController::class, 'store'])->name('repairs.photos.store');
+            Route::get('repairs/{repair}/photos/{photo}', [Admin\RepairPhotoController::class, 'show'])->name('repairs.photos.show');
+            Route::delete('repairs/{repair}/photos/{photo}', [Admin\RepairPhotoController::class, 'destroy'])->name('repairs.photos.destroy');
+        });
+
+        Route::resource('customers', Admin\CustomerController::class)->only(['index', 'show', 'edit', 'update']);
+        Route::resource('devices', Admin\DeviceController::class)->only(['index', 'show', 'edit', 'update']);
 
         // Owners only.
         Route::middleware('owner')->group(function () {
@@ -34,6 +53,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::patch('statuses/{status}/move', [Admin\StatusController::class, 'move'])->name('statuses.move');
 
             Route::resource('users', Admin\UserController::class)->except(['create', 'show']);
+
+            Route::delete('repairs/{repair}', [Admin\RepairController::class, 'destroy'])->name('repairs.destroy');
+            Route::delete('customers/{customer}', [Admin\CustomerController::class, 'destroy'])->name('customers.destroy');
+            Route::delete('devices/{device}', [Admin\DeviceController::class, 'destroy'])->name('devices.destroy');
         });
     });
 });

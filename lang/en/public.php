@@ -16,6 +16,10 @@ return [
             'title' => 'Page not found',
             'text' => 'The address may be wrong.',
         ],
+        '413' => [
+            'title' => 'Too much at once',
+            'text' => 'Those files are too large to send together. Go back and choose fewer or smaller photos.',
+        ],
         '419' => [
             'title' => 'The page has expired',
             'text' => 'Go back, reload the page and try again.',

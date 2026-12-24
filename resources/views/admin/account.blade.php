@@ -1,6 +1,6 @@
 @php $user = auth()->user(); $trial = $user->email === App\Support\DemoLogin::NAME; @endphp
 <x-admin-layout :title="__('admin.account')">
-    <form class="form" method="post" action="{{ route('admin.account.update') }}">
+    <form class="form sheet" method="post" action="{{ route('admin.account.update') }}">
         @csrf @method('put')
         @include('admin.partials.input', ['name' => 'name', 'text' => __('admin.account_name'), 'value' => $user->name, 'required' => true, 'extra' => 'name'])
         @include('admin.partials.input', ['name' => 'email', 'text' => __('admin.account_email'), 'type' => 'email', 'value' => $trial ? '' : $user->email, 'required' => true, 'extra' => 'username'])

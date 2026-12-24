@@ -17,7 +17,7 @@
     </ul>
     <section class="section">
         <h2>{{ __('admin.add_user') }}</h2>
-        <form class="form" method="post" action="{{ route('admin.users.store') }}">
+        <form class="form sheet" method="post" action="{{ route('admin.users.store') }}">
             @csrf
             @include('admin.partials.input', ['name' => 'name', 'text' => __('admin.account_name'), 'required' => true])
             @include('admin.partials.input', ['name' => 'email', 'text' => __('admin.account_email'), 'type' => 'email', 'required' => true])

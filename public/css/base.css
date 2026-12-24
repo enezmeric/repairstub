@@ -1,0 +1,169 @@
+/*
+ * The design of RepairStub: the carbon-copy repair ticket on a shop's workbench.
+ * Shared by the panel and by the pages customers see and print. Colours of the shop
+ * and of statuses come from /brand.css.
+ *
+ * The three paper colours carry meaning and are used for nothing else:
+ *   white  --paper   an ordinary sheet
+ *   yellow --canary  waiting for the customer's answer
+ *   pink   --pink    past the promised day
+ * Red (--red) is for job numbers, like a numbering stamp, and for errors.
+ */
+
+@font-face {
+    font-family: 'Archivo';
+    src: url('../fonts/archivo.woff2') format('woff2');
+    font-weight: 400 800;
+    font-stretch: 72% 100%;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Spline Sans Mono';
+    src: url('../fonts/spline-sans-mono.woff2') format('woff2');
+    font-weight: 400 700;
+    font-display: swap;
+}
+
+:root {
+    --bench: #d3dbd6;
+    --bench-deep: #c4cec8;
+    --ink: #14241e;
+    --ink-soft: #3b4d45;
+    --line: #9aaaa1;
+    --field-line: #5d7067;
+    --paper: #fff;
+    --canary: #ffe877;
+    --pink: #ffc9d4;
+    --red: #a8121c;
+
+    --font: 'Archivo', system-ui, sans-serif;
+    /* Archivo second: the mono face has no lira sign. */
+    --mono: 'Spline Sans Mono', 'Archivo', ui-monospace, monospace;
+    --narrow: 78%;
+
+    --radius: 3px;
+    --touch: 44px;
+    --gap: 1rem;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; font: 1rem/1.5 var(--font); color: var(--ink); background: var(--bench); overflow-wrap: break-word; }
+img { max-width: 100%; }
+a { color: inherit; text-underline-offset: .18em; }
+a:hover { text-decoration-thickness: 2px; }
+p { margin: 0 0 .75rem; }
+
+h1, h2, h3, legend { font-stretch: var(--narrow); font-weight: 700; line-height: 1.15; margin: 0 0 .6rem; }
+h1 { font-size: 1.75rem; }
+h2, legend { font-size: 1.3rem; }
+h3 { font-size: 1.1rem; }
+
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; box-shadow: 0 0 0 6px var(--paper); }
+
+.sr-only, .skip { position: absolute; width: 1px; height: 1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip:focus { z-index: 10; width: auto; height: auto; clip-path: none; background: var(--paper); padding: .75rem 1rem; }
+
+/* Figures: job numbers, codes, amounts. */
+.amount, .code { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: .93em; }
+.code { overflow-wrap: anywhere; }
+.break { overflow-wrap: anywhere; }
+.text { white-space: pre-line; }
+
+/* Forms */
+input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="hidden"]), select, textarea {
+    width: 100%; min-width: 0; min-height: var(--touch); padding: .5rem .65rem; font: inherit; color: var(--ink);
+    background: var(--paper); border: 1px solid var(--field-line); border-radius: var(--radius);
+}
+textarea { resize: vertical; }
+input[type="checkbox"], input[type="radio"] { flex: none; width: 1.3rem; height: 1.3rem; margin: 0; accent-color: var(--ink); }
+input[type="color"] { width: 5rem; height: var(--touch); }
+input[type="file"] { padding-block: .55rem; }
+input::file-selector-button { font: inherit; margin-right: .75rem; }
+[aria-invalid="true"] { border: 2px solid var(--red) !important; }
+
+.field { margin: 0 0 var(--gap); min-width: 0; }
+.field-short { max-width: 18rem; }
+.field > label:not(.check), .filter label { display: block; margin-bottom: .2rem; font-weight: 650; font-stretch: 88%; }
+.check { display: flex; align-items: center; gap: .6rem; min-height: var(--touch); margin-bottom: .5rem; }
+.field .check { margin-bottom: 0; }
+.hint { margin: .25rem 0 .75rem; color: var(--ink-soft); font-size: .9rem; }
+.error { margin: .25rem 0 0; color: var(--red); font-weight: 650; font-size: .93rem; }
+fieldset { margin: 0; min-width: 0; }
+legend { float: left; width: 100%; }
+legend + * { clear: both; }
+
+/* Buttons */
+.button {
+    display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: var(--touch); padding: .4rem 1.1rem;
+    font: inherit; font-weight: 700; font-stretch: 85%; line-height: 1.2; text-align: center; text-decoration: none;
+    color: var(--paper); background: var(--ink); border: 1px solid var(--ink); border-radius: var(--radius); cursor: pointer;
+}
+.button:hover { background: #2a4137; }
+.button.is-quiet { color: var(--ink); background: var(--paper); }
+.button.is-quiet:hover { background: var(--bench); }
+.button.is-block { display: flex; width: 100%; margin-bottom: .5rem; }
+.button.is-big { min-height: 3.25rem; padding-inline: 2rem; font-size: 1.15rem; }
+.link { min-height: var(--touch); padding: 0; font: inherit; color: inherit; background: none; border: 0; text-decoration: underline; cursor: pointer; }
+summary { display: flex; align-items: center; gap: .5rem; min-height: var(--touch); cursor: pointer; font-weight: 650; text-decoration: underline; text-underline-offset: .18em; }
+summary::before { content: '+'; font-family: var(--mono); text-decoration: none; }
+details[open] > summary::before { content: '−'; }
+summary::-webkit-details-marker { display: none; }
+
+/* A sheet of paper on the bench. */
+.sheet { margin: 0 0 var(--gap); padding: 1.1rem 1.1rem .35rem; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); }
+
+/*
+ * The stub: its number sits on the part that stays in the book, torn off along a
+ * perforation with a half notch at each end. Used for cards, and by the receipt.
+ */
+.stub, .ticket { --paper-now: var(--paper); position: relative; background: var(--paper-now); border: 1px solid var(--line); border-radius: var(--radius); }
+.is-waiting { --paper-now: var(--canary); background: var(--canary); }
+.is-late { --paper-now: var(--pink); background: var(--pink); }
+.stub { overflow: hidden; }
+.stub-head { position: relative; display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: 0 .75rem; border-bottom: 2px dashed var(--line); }
+.stub-head::before, .stub-head::after {
+    content: ''; position: absolute; bottom: -9px; width: 16px; height: 16px; border-radius: 50%; background: var(--bench); border: 1px solid var(--line);
+}
+.stub-head::before { left: -9px; }
+.stub-head::after { right: -9px; }
+.stub-no, .ticket-no { font-family: var(--mono); font-weight: 700; color: var(--red); letter-spacing: .06em; font-variant-numeric: tabular-nums; }
+.stub-no { display: inline-flex; align-items: center; min-height: var(--touch); min-width: var(--touch); font-size: 1.35rem; text-decoration: none; }
+.stub-body { padding: .75rem .75rem .5rem; }
+
+/* Status: a dot of the status colour and its name. */
+.badge { display: inline-flex; align-items: baseline; gap: .4rem; font-weight: 650; font-stretch: 88%; }
+.badge::before { content: ''; flex: none; align-self: center; width: .7rem; height: .7rem; border-radius: 1px; background: var(--status, var(--ink-soft)); border: 1px solid var(--ink); }
+.tag { display: inline-block; padding: 0 .4rem; font-size: .82rem; font-stretch: 85%; border: 1px solid var(--field-line); border-radius: var(--radius); }
+.flag { font-stretch: var(--narrow); font-weight: 800; }
+.answer { font-weight: 650; font-stretch: 85%; white-space: nowrap; }
+.facts .answer { display: block; }
+.answer.is-accepted::before { content: '✓ '; }
+.answer.is-declined::before { content: '✕ '; }
+
+.facts { display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr); gap: .1rem .75rem; margin: 0 0 .75rem; font-size: .93rem; }
+.facts dt { color: var(--ink-soft); font-stretch: 85%; }
+.facts dd { margin: 0; }
+.facts .is-strong { font-weight: 750; }
+
+@media (max-width: 26rem) {
+    .facts.is-wide { grid-template-columns: minmax(0, 1fr); }
+    .facts.is-wide dd { margin-bottom: .5rem; }
+}
+
+/* Messages */
+.flash, .notice, .demo-note { margin: 0 0 var(--gap); padding: .65rem .9rem; background: var(--paper); border: 1px solid var(--ink); border-radius: var(--radius); }
+.notice { border-style: dashed; }
+.demo-note { background: transparent; border-style: dashed; border-color: var(--field-line); font-size: .93rem; }
+.flash.is-error { color: var(--red); border: 2px solid var(--red); font-weight: 650; }
+.flash.is-warning { border-style: dashed; }
+
+.login-main { max-width: 24rem; margin: 2.5rem auto; padding: 0 1rem; }
+.login-head { display: flex; align-items: center; gap: .75rem; margin-bottom: 1rem; }
+.login-head h1 { margin: 0; }
+.login-main .button:not(.is-quiet) { margin-bottom: .75rem; }
+
+@media print {
+    body { background: #fff; }
+}

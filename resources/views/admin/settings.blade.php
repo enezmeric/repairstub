@@ -5,7 +5,7 @@
         @endforeach
     </nav>
     @if (Lang::has("admin.setting_intros.{$group}"))<p class="hint">{{ __("admin.setting_intros.{$group}") }}</p>@endif
-    <form class="form" method="post" enctype="multipart/form-data" action="{{ route('admin.settings.update', $group) }}">
+    <form class="form sheet" method="post" enctype="multipart/form-data" action="{{ route('admin.settings.update', $group) }}">
         @csrf @method('put')
         @include('admin.partials.fields', [
             'labels' => 'admin.settings',

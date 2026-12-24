@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- A ticket stub: numbered top part, perforation with a half notch at each end. -->
+  <path fill="#14241e" d="M4 2h24a2 2 0 0 1 2 2v6.5a3.5 3.5 0 0 0 0 7V28a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V17.5a3.5 3.5 0 0 0 0-7V4a2 2 0 0 1 2-2z"/>
+  <path stroke="#fff" stroke-width="2" stroke-dasharray="3 2.4" d="M7 14h18"/>
+  <path fill="#fff" d="M8 6h16v4H8zm0 13h16v2.6H8zm0 5h10v2.6H8z"/>
+</svg>

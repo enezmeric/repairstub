@@ -22,12 +22,11 @@ class ChangeStatus
 
             $repair->status()->associate($to);
 
-            if ($to->stage === Stage::HandedOver) {
-                $repair->handed_over_at ??= now();
-                // The device is back with its owner: nobody needs the lock code any more.
+            $repair->handed_over_at = $to->stage === Stage::HandedOver ? ($repair->handed_over_at ?? now()) : null;
+
+            // Handed over or cancelled, the device goes back: nobody needs the lock code any more.
+            if ($to->stage->closed()) {
                 $repair->passcode = null;
-            } else {
-                $repair->handed_over_at = null;
             }
 
             // The shop moved on without waiting, so the open price question is withdrawn.

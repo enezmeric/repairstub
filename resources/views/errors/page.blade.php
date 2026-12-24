@@ -10,7 +10,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
     <title>{{ __("public.errors.{$code}.title") }}</title>
-    <link rel="stylesheet" href="{{ asset('css/panel.css') }}">
+    <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
+    <link rel="stylesheet" href="{{ asset('css/base.css') }}">
 </head>
 <body>
     <main class="login-main">

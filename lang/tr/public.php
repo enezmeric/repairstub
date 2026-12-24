@@ -16,6 +16,10 @@ return [
             'title' => 'Sayfa bulunamadı',
             'text' => 'Adres yanlış olabilir.',
         ],
+        '413' => [
+            'title' => 'Çok büyük gönderim',
+            'text' => 'Bu dosyalar birlikte gönderilemeyecek kadar büyük. Geri dönüp daha az ya da daha küçük fotoğraf seçin.',
+        ],
         '419' => [
             'title' => 'Sayfanın süresi doldu',
             'text' => 'Geri dönün, sayfayı yenileyip tekrar deneyin.',

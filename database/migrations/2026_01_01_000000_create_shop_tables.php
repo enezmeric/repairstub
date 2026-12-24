@@ -19,6 +19,9 @@ return new class extends Migration
             $table->string('phone', 40)->index();
             $table->string('email')->nullable();
             $table->text('note')->nullable();
+            // Kept by the model for searching: digits of the phone, and the folded name and email.
+            $table->string('phone_key', 40)->default('')->index();
+            $table->text('search_text')->nullable();
             $table->timestamps();
         });
 
@@ -30,6 +33,7 @@ return new class extends Migration
             $table->string('model', 120);
             $table->string('serial', 120)->nullable()->index();
             $table->text('note')->nullable();
+            $table->text('search_text')->nullable();
             $table->timestamps();
         });
 

@@ -191,7 +191,7 @@ return [
             'days_ago' => 8,
             'steps' => ['inspecting', 'ask:210000', 'accept', 'part'],
             'technician' => 0,
-            'due' => 2,
+            'due' => -1,
             'internal_note' => 'Parça tedarikçiden bekleniyor.',
         ],
         [
@@ -226,7 +226,7 @@ return [
             'customer' => 10,
             'device' => ['phone', 'Apple', 'iPhone 11'],
             'fault' => 'Speaker is very quiet during calls.',
-            'days_ago' => 7,
+            'days_ago' => 36,
             'steps' => ['inspecting', 'repairing', 'ready'],
             'technician' => 1,
             'estimated_price' => 75000,

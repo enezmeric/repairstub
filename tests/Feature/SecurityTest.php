@@ -19,6 +19,19 @@ class SecurityTest extends TestCase
         $this->get('https://localhost/admin/login')->assertHeader('Strict-Transport-Security', 'max-age=31536000');
     }
 
+    public function test_a_proxy_is_believed_only_when_it_is_named(): void
+    {
+        $forwarded = ['X-Forwarded-Proto' => 'https'];
+
+        $this->get('/admin/login', $forwarded)->assertHeaderMissing('Strict-Transport-Security');
+
+        config(['trustedproxy.proxies' => '10.0.0.9']);
+        $this->get('/admin/login', $forwarded)->assertHeaderMissing('Strict-Transport-Security');
+
+        config(['trustedproxy.proxies' => '127.0.0.1']);
+        $this->get('/admin/login', $forwarded)->assertHeader('Strict-Transport-Security');
+    }
+
     public function test_a_switched_off_language_leads_to_one_that_is_on(): void
     {
         foreach (['en', 'tr'] as $locale) {

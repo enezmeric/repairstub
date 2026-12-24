@@ -3,12 +3,14 @@
 namespace App\Models;
 
 use App\Repairs\PriceAnswer;
+use App\Repairs\Stage;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 
 /**
@@ -91,6 +93,30 @@ class Repair extends Model
     public function isClosed(): bool
     {
         return $this->status->stage->closed();
+    }
+
+    /** The promised day has passed and the device is still not ready. */
+    public function isOverdue(): bool
+    {
+        return $this->awaitsWork() && $this->promised_on?->lt(today()) === true;
+    }
+
+    public function isDueToday(): bool
+    {
+        return $this->awaitsWork() && $this->promised_on?->isSameDay(today()) === true;
+    }
+
+    private function awaitsWork(): bool
+    {
+        return ! $this->isClosed() && $this->status->stage !== Stage::Ready;
+    }
+
+    /** Whole days since the last status change (load "moved_at"), or since the hand-in. */
+    public function daysWaiting(): int
+    {
+        $since = $this->getAttributes()['moved_at'] ?? null;
+
+        return (int) ($since === null ? $this->created_at : Carbon::parse($since))->startOfDay()->diffInDays(today());
     }
 
     /** Sum of parts and labour, in cents. */
