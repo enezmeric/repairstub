@@ -17,8 +17,18 @@
                 <x-price-answer :repair="$repair"/>
             </p>
         </div>
-        <a class="button is-quiet" href="{{ route('admin.repairs.edit', $repair) }}">{{ __('admin.edit') }}</a>
+        <div class="ticket-actions">
+            <a class="button is-quiet" href="{{ route('admin.repairs.receipt', $repair) }}">{{ __('admin.print_receipt') }}</a>
+            <a class="button is-quiet" href="{{ route('admin.repairs.edit', $repair) }}">{{ __('admin.edit') }}</a>
+        </div>
     </header>
+
+    @if (session('new_job'))
+        <section class="sheet next-step" aria-labelledby="next-title">
+            <h2 id="next-title">{{ __('admin.receipt_next') }}</h2>
+            <a class="button is-big" href="{{ route('admin.repairs.receipt', $repair) }}">{{ __('admin.print_receipt') }}</a>
+        </section>
+    @endif
 
     <div class="job">
         <div class="job-side">
@@ -50,9 +60,7 @@
                 @endif
                 <dl class="facts">
                     <dt>{{ __('admin.tracking_code') }}</dt><dd class="code">{{ App\Repairs\TrackingCode::format($repair->code) }}</dd>
-                    @if (App\Repairs\TrackingLink::available($repair))
-                        <dt>{{ __('admin.tracking_link') }}</dt><dd class="break"><a href="{{ App\Repairs\TrackingLink::for($repair) }}">{{ App\Repairs\TrackingLink::for($repair) }}</a></dd>
-                    @endif
+                    <dt>{{ __('admin.tracking_link') }}</dt><dd class="break"><a href="{{ App\Repairs\TrackingLink::for($repair) }}">{{ App\Repairs\TrackingLink::for($repair) }}</a></dd>
                 </dl>
             </section>
         </div>
@@ -167,8 +175,16 @@
                 </form>
             </section>
 
-            <section class="sheet" aria-labelledby="history-title">
+            <section class="sheet" id="history" aria-labelledby="history-title">
                 <h2 id="history-title">{{ __('admin.history') }}</h2>
+                <form class="note-form" method="post" action="{{ route('admin.repairs.history', $repair) }}">
+                    @csrf
+                    @include('admin.partials.input', ['name' => 'history_note', 'text' => __('admin.add_note'), 'value' => '', 'rows' => 2, 'required' => true])
+                    <div class="note-send">
+                        <label class="check"><input type="checkbox" name="history_public" value="1" @checked(old('history_public'))> <span>{{ __('admin.note_public') }}</span></label>
+                        <button class="button is-quiet">{{ __('admin.add') }}</button>
+                    </div>
+                </form>
                 <ol class="history">
                     @foreach ($repair->events->reverse() as $event)
                         @php
@@ -184,7 +200,7 @@
                         @endphp
                         <li>
                             <time datetime="{{ $event->created_at->toIso8601String() }}">{{ $event->created_at->translatedFormat('j M Y, H:i') }}</time>
-                            <span>{{ $line }}@if ($event->user) <span class="hint">· {{ $event->user->name }}</span>@endif</span>
+                            <span>{{ $line }}@if ($event->user) <span class="hint">· {{ $event->user->name }}</span>@endif @if ($event->type === 'note' && $event->public)<span class="tag">{{ __('admin.note_shown') }}</span>@endif</span>
                         </li>
                     @endforeach
                 </ol>

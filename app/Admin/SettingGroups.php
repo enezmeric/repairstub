@@ -23,12 +23,14 @@ class SettingGroups
                 Field::textarea('address', max: 300),
                 Field::select('currency', $currencies, 'TRY'),
                 Field::countryCode('whatsapp_code', '90'),
+                Field::select('track_days', array_combine(config('shop.track_days'), array_map(strval(...), config('shop.track_days'))), (string) config('shop.track_days_default')),
             ],
             'look' => [
                 Field::image('logo'),
                 Field::color('brand_color', '#1f5f4a'),
             ],
             'receipt' => [
+                Field::select('receipt_paper', ['a4' => 'admin.paper_a4', '80' => 'admin.paper_80'], 'a4'),
                 Field::translated('receipt_header', 'textarea', max: 300),
                 Field::translated('receipt_footer', 'textarea', max: 300),
                 Field::translated('receipt_terms', 'textarea', max: 3000),

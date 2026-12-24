@@ -146,6 +146,11 @@ return [
             'technician' => 1,
             'accessories' => 'Charger, sleeve',
             'due' => 6,
+            'public_note' => 'The fault is in the screen panel, not the graphics card.',
+            'items' => [
+                ['part', 'Display panel 13.4 inch', 1, 395000],
+                ['labour', 'Fitting and test', 1, 90000],
+            ],
         ],
         [
             'customer' => 5,
@@ -168,6 +173,11 @@ return [
             'steps' => ['inspecting', 'ask:90000'],
             'technician' => 0,
             'due' => 1,
+            'public_note' => 'Sorun soket kartında; pil sağlam.',
+            'items' => [
+                ['part', 'Şarj soketi kartı', 1, 35000],
+                ['labour', 'Değişim ve test', 1, 55000],
+            ],
         ],
         [
             'customer' => 7,
@@ -193,6 +203,11 @@ return [
             'technician' => 0,
             'due' => -1,
             'internal_note' => 'Parça tedarikçiden bekleniyor.',
+            'public_note' => 'Menteşe takımı sipariş edildi.',
+            'items' => [
+                ['part', 'Menteşe takımı', 1, 120000],
+                ['labour', 'Montaj', 1, 90000],
+            ],
         ],
         [
             'customer' => 9,
@@ -243,6 +258,10 @@ return [
             'steps' => ['inspecting', 'ask:140000', 'accept', 'ready'],
             'technician' => 0,
             'due' => -2,
+            'items' => [
+                ['part', 'Sol hoparlör ünitesi', 1, 90000],
+                ['labour', 'Değişim', 1, 50000],
+            ],
         ],
         [
             'customer' => 2,
@@ -276,6 +295,10 @@ return [
             'steps' => ['inspecting', 'ask:240000', 'accept', 'ready', 'handed_over'],
             'technician' => 0,
             'due' => -10,
+            'items' => [
+                ['part', 'Ekran paneli', 1, 180000],
+                ['labour', 'Montaj', 1, 60000],
+            ],
         ],
         [
             'customer' => 4,

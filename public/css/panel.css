@@ -36,7 +36,19 @@
 .stub-device { margin-bottom: .2rem; font-size: 1.15rem; }
 .stub-device a { text-decoration: none; }
 .stub-device a:hover { text-decoration: underline; }
-.stub-fault { margin-bottom: .5rem; }
+.stub-fault { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; margin-bottom: .35rem; font-size: .93rem; line-height: 1.35; }
+.stub .stub-body { padding-bottom: .15rem; }
+.stub .facts { margin-bottom: .25rem; line-height: 1.35; }
+.stub-people { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 .75rem; margin-bottom: .15rem; font-size: .93rem; line-height: 1.35; }
+.stub-who { font-weight: 650; }
+.stub-tech { color: var(--ink-soft); }
+.stub .facts .answer { display: inline; margin-left: .35rem; }
+.stub-change { border-top: 1px solid var(--line); }
+.stub-change summary { text-decoration: none; }
+.stub-change summary::before { order: 2; margin-left: auto; font-size: 1.2rem; }
+.stub-change .stub-status { flex-wrap: nowrap; margin-bottom: .5rem; }
+.stub-change .stub-status select { flex: 1 1 0; min-width: 0; }
+.stub-change .stub-status .button { flex: 0 0 auto; padding-inline: .6rem; }
 .stub-badge { margin: 0 0 .25rem; }
 .ready-since { font-weight: 650; }
 .ready-since.is-stale { padding: .3rem .5rem; border: 2px solid var(--ink); font-weight: 800; }
@@ -52,11 +64,17 @@
 .ticket-main { flex: 1 1 14rem; }
 .ticket-main h1 { margin-bottom: .2rem; }
 .ticket-main p { display: flex; flex-wrap: wrap; gap: .25rem 1rem; margin: 0; }
-.ticket > .button { align-self: center; }
 
 .job { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 var(--gap); align-items: start; }
 .job-side, .job-main { min-width: 0; }
 .sheet { scroll-margin-top: .5rem; }
+.sheet > form > .button { margin-bottom: .75rem; }
+.ticket-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; align-self: center; }
+.next-step { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; padding-bottom: 1.1rem; border: 2px solid var(--ink); }
+.next-step h2 { margin: 0; }
+.note-form .field { margin-bottom: .25rem; }
+.note-send { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 1rem; margin-bottom: .75rem; }
+.note-send .check { margin: 0; }
 .passcode p { font-size: 1.4rem; }
 .message { padding: .75rem; border: 1px dashed var(--field-line); white-space: pre-line; overflow-wrap: anywhere; }
 .price-now { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem 1rem; }

@@ -19,7 +19,7 @@ class SetLocale
             $other = Locales::visible()[0];
             $name = $other.'.'.Str::after((string) $request->route()->getName(), "{$locale}.");
 
-            return redirect(Route::has($name) ? route($name, $request->route()->originalParameters()) : '/');
+            return redirect(Route::has($name) ? route($name, [...$request->route()->originalParameters(), ...$request->query()]) : '/');
         }
 
         app()->setLocale($locale);

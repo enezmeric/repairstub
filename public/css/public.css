@@ -1,0 +1,70 @@
+/*
+ * The pages customers open, mostly on a phone: one narrow column, like the stub in their hand.
+ * The shop's colour appears on the top strip and on the main button only.
+ */
+
+.strip { background: var(--brand); color: #fff; }
+.strip-in { display: flex; align-items: center; justify-content: space-between; gap: .75rem; max-width: 32rem; margin: 0 auto; padding: .6rem 1rem; }
+.strip-shop { display: flex; align-items: center; gap: .6rem; min-width: 0; margin: 0; font-weight: 800; font-stretch: var(--narrow); font-size: 1.25rem; line-height: 1.2; }
+.strip-shop img { flex: none; max-width: 7rem; max-height: 2.4rem; padding: .2rem; background: #fff; border-radius: var(--radius); }
+.langs { display: flex; flex: none; }
+.langs a { display: inline-flex; align-items: center; justify-content: center; min-width: var(--touch); min-height: var(--touch); font-weight: 700; text-decoration: none; border: 1px solid transparent; border-radius: var(--radius); }
+.langs a[aria-current] { border-color: #fff; text-decoration: underline; }
+.strip a:focus-visible { outline-color: #fff; box-shadow: none; }
+
+.public-main { max-width: 32rem; margin: 0 auto; padding: 1.25rem 1rem 3rem; }
+.public-main .stub { margin-bottom: var(--gap); }
+.public-main .stub-head { min-height: 3.25rem; }
+.public-main .stub-head h1 { margin: .5rem 0; font-size: 1.5rem; }
+.public-main .stub-head p { margin: 0; }
+.public-main .stub-body { padding: 1rem 1rem .5rem; }
+.device { min-width: 0; font-weight: 650; font-stretch: 85%; text-align: right; }
+
+.button.is-brand { background: var(--brand); border-color: var(--brand); color: #fff; }
+.button.is-brand:hover { background: var(--brand-strong); }
+.code-input { font-family: var(--mono) !important; font-size: 1.4rem !important; letter-spacing: .08em; text-align: center; text-transform: uppercase; }
+
+.status-name { display: flex; align-items: center; gap: .6rem; margin-bottom: .35rem; font-size: 2rem; }
+.status-name::before { content: ''; flex: none; width: 1rem; height: 1rem; border: 1px solid var(--ink); border-radius: 2px; background: var(--status, var(--ink-soft)); }
+.status-text { font-size: 1.1rem; }
+.expected { padding-top: .5rem; border-top: 1px solid var(--line); }
+
+/* The text face: the mono one leaves wide gaps around the marks at this size. */
+.price-big.amount { margin-bottom: .5rem; font-family: var(--font); font-size: 2.75rem; font-weight: 700; line-height: 1.1; }
+/* A whole sentence here, not the panel's one word. */
+.price .answer { white-space: normal; }
+.price.is-waiting { border: 2px solid var(--ink); }
+.choice { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; margin-bottom: .75rem; }
+.confirm .button.is-block { margin-bottom: .75rem; }
+
+.breakdown { width: 100%; margin-bottom: .75rem; border-collapse: collapse; }
+.breakdown caption { text-align: left; font-weight: 650; }
+.breakdown th { padding: .3rem .5rem .3rem 0; text-align: left; font-weight: 400; }
+.breakdown th .hint { display: block; margin: 0; }
+.breakdown td { padding: .3rem 0; text-align: right; white-space: nowrap; vertical-align: top; }
+.breakdown tr { border-top: 1px solid var(--line); }
+.breakdown tfoot tr { border-top: 3px double var(--ink); }
+.breakdown tfoot th, .breakdown tfoot td { font-weight: 700; }
+
+/* The way of the job: filled squares behind, a ring on the current step. */
+.steps { margin: 0 0 .75rem; padding: 0; list-style: none; }
+.steps li { position: relative; display: flex; align-items: center; min-height: 2.25rem; padding-left: 2rem; }
+.steps li::before { content: ''; position: absolute; left: .15rem; top: calc(50% - .5rem); width: 1rem; height: 1rem; border: 2px solid var(--field-line); border-radius: 2px; background: var(--paper); }
+.steps li + li::after { content: ''; position: absolute; left: calc(.65rem - 1px); top: calc(-1 * (1.125rem - .5rem)); height: calc(2.25rem - 1rem); border-left: 2px solid var(--field-line); }
+.steps li.is-done::before { background: var(--ink); border-color: var(--ink); }
+.steps li.is-now { font-weight: 800; }
+.steps li.is-now::before { border: 5px solid var(--ink); }
+.steps li.is-next { color: var(--ink-soft); }
+
+.log { margin: 0 0 .75rem; padding: 0; list-style: none; }
+.log li { padding: .5rem 0; border-top: 1px solid var(--line); }
+.log time { display: block; font-family: var(--mono); font-size: .82rem; color: var(--ink-soft); }
+
+.contact { margin-top: 1.5rem; }
+.contact h2 { font-size: 1.15rem; }
+.another { margin-top: 1rem; }
+.another a { display: inline-flex; align-items: center; min-height: var(--touch); }
+
+@media (max-width: 22rem) {
+    .choice { grid-template-columns: 1fr; }
+}

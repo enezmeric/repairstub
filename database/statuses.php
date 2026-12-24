@@ -38,8 +38,8 @@ return [
         'stage' => 'approval',
         'color' => '#b45309',
         'name' => [
-            'en' => 'Waiting for your approval',
-            'tr' => 'Onayınız bekleniyor',
+            'en' => 'Waiting for approval',
+            'tr' => 'Onay bekleniyor',
         ],
         'customer_text' => [
             'en' => 'Please accept or decline the price so that we can go on.',

@@ -23,9 +23,11 @@
     <div class="stub-body">
         <h{{ $level }} class="stub-device" id="job-{{ $repair->id }}"><a href="{{ route('admin.repairs.show', $repair) }}">{{ $repair->device->title() }}</a></h{{ $level }}>
         <p class="stub-fault">{{ Str::limit($repair->fault, 90) }}</p>
+        <p class="stub-people">
+            <span class="stub-who"><span class="sr-only">{{ __('admin.customer') }}: </span>{{ $repair->customer->name }}</span>
+            <span class="stub-tech"><span class="sr-only">{{ __('admin.technician') }}: </span>{{ $repair->technician?->name ?? __('admin.unassigned') }}</span>
+        </p>
         <dl class="facts">
-            <dt>{{ __('admin.customer') }}</dt><dd>{{ $repair->customer->name }}</dd>
-            <dt>{{ __('admin.technician') }}</dt><dd>{{ $repair->technician?->name ?? __('admin.unassigned') }}</dd>
             @if ($repair->promised_on)
                 <dt>{{ __('admin.promised') }}</dt><dd @class(['is-strong' => $late || $today])>{{ $repair->promised_on->translatedFormat('j M Y') }}</dd>
             @endif
@@ -37,12 +39,16 @@
             <p @class(['ready-since', 'is-stale' => $days >= $staleDays])>{{ trans_choice('admin.ready_days', $days, ['count' => $days]) }}</p>
         @endif
         @if ($statuses)
-            <form class="stub-status" method="post" action="{{ route('admin.repairs.status', $repair) }}">
-                @csrf @method('patch')
-                <label class="sr-only" for="status-{{ $repair->id }}-select">{{ __('admin.status_of', ['number' => $repair->number]) }}</label>
-                <x-status-select :statuses="$statuses" :current="$repair->status_id" id="status-{{ $repair->id }}-select"/>
-                <button class="button is-quiet" aria-label="{{ __('admin.change_status_of', ['number' => $repair->number]) }}">{{ __('admin.change') }}</button>
-            </form>
+            {{-- Folded away, so that a column shows several jobs at once. --}}
+            <details class="stub-change">
+                <summary><x-status-badge :status="$repair->status"/><span class="sr-only">, {{ __('admin.change_status_of', ['number' => $repair->number]) }}</span></summary>
+                <form class="stub-status" method="post" action="{{ route('admin.repairs.status', $repair) }}">
+                    @csrf @method('patch')
+                    <label class="sr-only" for="status-{{ $repair->id }}-select">{{ __('admin.status_of', ['number' => $repair->number]) }}</label>
+                    <x-status-select :statuses="$statuses" :current="$repair->status_id" id="status-{{ $repair->id }}-select"/>
+                    <button class="button is-quiet" aria-label="{{ __('admin.change_status_of', ['number' => $repair->number]) }}">{{ __('admin.change') }}</button>
+                </form>
+            </details>
         @else
             <p class="stub-badge"><x-status-badge :status="$repair->status"/></p>
         @endif

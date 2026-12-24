@@ -95,6 +95,32 @@ class Repair extends Model
         return $this->status->stage->closed();
     }
 
+    /** When the job was handed over or cancelled; null while it is open. Load "status" first. */
+    public function closedAt(): ?Carbon
+    {
+        if (! $this->isClosed()) {
+            return null;
+        }
+
+        return $this->handed_over_at
+            ?? $this->events()->reorder()->where('type', 'status')->latest('created_at')->latest('id')->first()?->created_at
+            ?? $this->updated_at;
+    }
+
+    /** A code stops working some time after the device has left. */
+    public function trackingExpired(): bool
+    {
+        $days = (int) setting('track_days', config('shop.track_days_default'));
+
+        return $this->closedAt()?->copy()->addDays($days)->isPast() === true;
+    }
+
+    /** Parts and labour may be shown to the customer only when they add up to the price. */
+    public function itemsMatchPrice(): bool
+    {
+        return $this->items->isNotEmpty() && $this->itemsTotal() === $this->estimated_price;
+    }
+
     /** The promised day has passed and the device is still not ready. */
     public function isOverdue(): bool
     {

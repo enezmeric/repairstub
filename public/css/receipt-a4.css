@@ -1,0 +1,32 @@
+/* One A4 sheet: the customer's copy on top, the shop's below the cut line. */
+
+@page { size: A4; margin: 10mm; }
+
+.paper { width: 100%; max-width: 210mm; padding: 10mm; font-size: 9.5pt; }
+.cut { padding: 4mm 0; }
+.copy-head { font-size: 9pt; }
+.copy .number { flex: none; max-width: 60mm; }
+.track { flex: 0 0 42mm; }
+.qr { width: 34mm; height: 34mm; }
+.copy-shop .qr { width: 32mm; height: 32mm; }
+.terms .text { font-size: 7.5pt; line-height: 1.3; }
+.has-long-terms .terms .text { columns: 2; column-gap: 6mm; }
+.is-dense { font-size: 8.5pt; }
+.is-dense .terms .text { columns: 3; column-gap: 4mm; font-size: 6.5pt; line-height: 1.25; }
+.copy footer { display: grid; grid-template-columns: minmax(0, 1fr) 70mm; gap: 6mm; align-items: end; }
+.copy footer .sign { grid-column: 2; }
+
+@media screen and (max-width: 40rem) {
+    .paper { padding: 4mm; }
+    .copy-head, .copy-body { flex-wrap: wrap; }
+    .copy-body dl { flex-basis: 100%; }
+    .copy .number { max-width: none; text-align: left; }
+    .track { flex: 1 0 100%; }
+    .has-long-terms .terms .text, .is-dense .terms .text { columns: 1; }
+    .copy footer { grid-template-columns: minmax(0, 1fr); }
+    .copy footer .sign { grid-column: 1; }
+}
+
+@media print {
+    .paper { max-width: none; padding: 0; }
+}

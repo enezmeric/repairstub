@@ -11,7 +11,7 @@ class SettingsTest extends TestCase
 {
     private function shop(array $data = []): array
     {
-        return ['name' => 'My Shop', 'phone' => '+90 555 000 00 00', 'address' => 'Somewhere', 'currency' => 'EUR', 'whatsapp_code' => '44', ...$data];
+        return ['name' => 'My Shop', 'phone' => '+90 555 000 00 00', 'address' => 'Somewhere', 'currency' => 'EUR', 'whatsapp_code' => '44', 'track_days' => '30', ...$data];
     }
 
     protected function setUp(): void
@@ -68,9 +68,12 @@ class SettingsTest extends TestCase
 
     public function test_receipt_and_public_texts_follow_the_language(): void
     {
-        $this->put('/admin/settings/receipt', ['receipt_header' => ['en' => 'Hello', 'tr' => 'Merhaba']])->assertSessionHasNoErrors();
+        $this->put('/admin/settings/receipt', ['receipt_paper' => '80', 'receipt_header' => ['en' => 'Hello', 'tr' => 'Merhaba']])->assertSessionHasNoErrors();
         $this->put('/admin/settings/texts', ['text_track__title' => ['en' => 'Where is my device?']])->assertSessionHasNoErrors();
 
+        $this->assertSame('80', setting('receipt_paper'));
+        // The stored number is shown as chosen.
+        $this->get('/admin/settings/receipt')->assertSee('value="80" selected', false);
         $this->assertSame('Hello', setting('receipt_header'));
         $this->assertSame('Where is my device?', label('track.title'));
         $this->assertSame(__('public.track.intro'), label('track.intro'));

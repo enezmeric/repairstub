@@ -8,10 +8,10 @@ return [
         'password' => env('ADMIN_PASSWORD'),
     ],
 
-    // The first one is the default language.
+    // The first one is the default language. "track" is the address of the tracking page.
     'locales' => [
-        'en' => ['name' => 'English'],
-        'tr' => ['name' => 'Türkçe'],
+        'en' => ['name' => 'English', 'track' => 'track'],
+        'tr' => ['name' => 'Türkçe', 'track' => 'takip'],
     ],
 
     // Symbol of each currency a shop can choose. All of them have two decimals.
@@ -34,6 +34,19 @@ return [
 
     // A job that has been ready this many days is pointed out on the board.
     'ready_stale_days' => 7,
+
+    // Days a code keeps working after the job was handed over or cancelled (Settings > Shop).
+    'track_days' => [30, 60, 90, 180, 365],
+    'track_days_default' => 90,
+
+    // Wrong tracking codes accepted from one address in the window before it is turned away.
+    'track_limit' => [
+        'per_address' => 10,
+        // Once this many wrong codes came in from everywhere, each address gets fewer tries.
+        'everyone' => 300,
+        'per_address_when_busy' => 3,
+        'minutes' => 10,
+    ],
 
     // Interface texts the owner may reword. Defaults live in lang/{locale}/public.php.
     'texts' => [

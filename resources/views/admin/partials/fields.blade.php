@@ -44,7 +44,7 @@
             <label for="{{ $field->name }}">{{ $text }}</label>
             <select id="{{ $field->name }}" name="{{ $field->name }}">
                 @foreach ($field->options as $option => $name)
-                    <option value="{{ $option }}" @selected(old($field->name, $current) === $option)>{{ in_array($option, $locales, true) ? App\Support\Locales::name($option) : __($name) }}</option>
+                    <option value="{{ $option }}" @selected((string) old($field->name, $current) === (string) $option)>{{ in_array($option, $locales, true) ? App\Support\Locales::name($option) : __($name) }}</option>
                 @endforeach
             </select>
             @if ($hint)<p class="hint">{{ $hint }}</p>@endif

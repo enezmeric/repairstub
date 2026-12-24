@@ -126,7 +126,7 @@ class RepairController extends Controller
             return $repair;
         });
 
-        return redirect()->route('admin.repairs.show', $repair)->with('status', __('admin.job_opened', ['number' => $repair->number]));
+        return redirect()->route('admin.repairs.show', $repair)->with('status', __('admin.job_opened', ['number' => $repair->number]))->with('new_job', true);
     }
 
     public function show(Repair $repair, CustomerMessage $message): View
@@ -184,6 +184,19 @@ class RepairController extends Controller
         $repair->update(['public_note' => $data['public_note'] ?? null, 'internal_note' => $data['internal_note'] ?? null]);
 
         return redirect()->route('admin.repairs.show', $repair)->withFragment('notes')->with('status', __('admin.saved'));
+    }
+
+    /** A line written by hand into the history, for the shop only or for the customer too. */
+    public function history(Request $request, Repair $repair): RedirectResponse
+    {
+        $data = $request->validate([
+            'history_note' => ['required', 'string', 'max:500'],
+            'history_public' => ['boolean'],
+        ], [], ['history_note' => __('admin.job_fields.note')]);
+
+        $repair->record('note', ['text' => $data['history_note']], $request->boolean('history_public'), $request->user());
+
+        return redirect()->route('admin.repairs.show', $repair)->withFragment('history')->with('status', __('admin.note_added'));
     }
 
     public function status(Request $request, Repair $repair, ChangeStatus $change): RedirectResponse

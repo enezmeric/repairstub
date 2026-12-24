@@ -1,0 +1,26 @@
+/*
+ * An 80 mm roll: one narrow column, 72 mm wide, black on white. The paper size is left to
+ * the printer's driver; each copy starts on its own piece.
+ */
+
+@page { margin: 0; }
+
+.paper { width: 80mm; max-width: 100%; padding: 4mm; font-size: 9.5pt; }
+.copy-head { display: block; text-align: center; border-bottom: .5mm solid #000; }
+.shop { display: block; }
+.shop img { max-height: 16mm; max-width: 50mm; }
+.number { padding-top: 1mm; text-align: center; }
+.copy-body { display: block; }
+.copy-body dl > div { display: block; }
+.copy-body dt { font-size: 8pt; }
+.track { padding-top: 3mm; }
+.qr { width: 40mm; height: 40mm; }
+.terms .text { font-size: 7.5pt; }
+.sign { margin-top: 12mm !important; }
+.cut { padding: 6mm 0; }
+
+@media print {
+    .paper { width: 72mm; padding: 2mm 0 6mm; }
+    .cut { display: none; }
+    .copy-shop { break-before: page; padding-top: 2mm; }
+}

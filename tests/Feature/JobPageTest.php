@@ -8,6 +8,7 @@ use App\Models\Repair;
 use App\Models\Status;
 use App\Repairs\PriceAnswer;
 use App\Repairs\Stage;
+use App\Repairs\TrackingCode;
 use Tests\TestCase;
 
 class JobPageTest extends TestCase
@@ -109,6 +110,20 @@ class JobPageTest extends TestCase
         $this->patch("/admin/repairs/{$repair->id}/status", ['status_id' => $this->statusOf(Stage::Cancelled)]);
         $this->put("/admin/repairs/{$repair->id}", [...$form, 'passcode' => '9999']);
         $this->assertNull($repair->fresh()->passcode);
+    }
+
+    public function test_a_note_is_added_to_the_history_by_hand(): void
+    {
+        $repair = $this->repair();
+        $url = "/admin/repairs/{$repair->id}/history";
+
+        $this->post($url, ['history_note' => 'Called, no answer.'])->assertSessionHasNoErrors();
+        $this->post($url, ['history_note' => 'The part has arrived.', 'history_public' => '1'])->assertSessionHasNoErrors();
+        $this->post($url, ['history_note' => ''])->assertSessionHasErrors('history_note');
+
+        $this->assertSame([false, true], $repair->events()->where('type', 'note')->pluck('public')->all());
+        $this->get("/admin/repairs/{$repair->id}")->assertSee('Called, no answer.')->assertSee('Shown to customer');
+        $this->get('/en/track/'.TrackingCode::format($repair->code))->assertSee('The part has arrived.')->assertDontSee('Called, no answer.');
     }
 
     public function test_the_lock_code_is_folded_away(): void

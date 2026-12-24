@@ -42,6 +42,17 @@ class InstallTest extends TestCase
         $this->assertEquals('2027-06-07 09:00', Carbon::now()->format('Y-m-d H:i'));
     }
 
+    public function test_demo_parts_add_up_to_the_price_the_customer_sees(): void
+    {
+        $repairs = Repair::query()->with('items')->has('items')->get();
+
+        $this->assertGreaterThanOrEqual(3, $repairs->whereNotNull('public_note')->count());
+
+        foreach ($repairs as $repair) {
+            $this->assertSame($repair->estimated_price, $repair->itemsTotal(), "Job {$repair->number}");
+        }
+    }
+
     public function test_installing_again_changes_nothing(): void
     {
         $counts = [Customer::query()->count(), Repair::query()->count(), Status::query()->count(), User::query()->count()];
